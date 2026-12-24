@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page may only talk to itself and to the two places that Python comes from. Your file can't go anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://registry.npmmirror.com; worker-src blob:; connect-src 'self' https://cdn.jsdelivr.net https://registry.npmmirror.com; style-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'">
+<title>Do order blocks work on your chart? Free ICT / SMC backtest in your browser</title>
+<meta name="description" content="Drop in candles from MetaTrader 5 or TradingView. Order blocks, liquidity sweeps, breakers, SMT divergence and OTE are counted on them, next to what pure luck gives. Nothing to install, your file isn't uploaded.">
+<link rel="canonical" href="https://fibalgo.github.io/smart-money-concepts-backtest/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fibalgo.github.io/smart-money-concepts-backtest/">
+<meta property="og:title" content="Do order blocks work on your chart?">
+<meta property="og:description" content="Drop in candles from MetaTrader 5 or TradingView. ICT and SMC rules are counted on them, next to what pure luck gives.">
+<meta property="og:image" content="https://repository-images.githubusercontent.com/1509746946/0a523b58-b33c-4456-80d8-da7a6b35b04a">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121316'/%3E%3Crect x='4' y='11' width='24' height='10' rx='5' fill='%234b4f5a'/%3E%3Ccircle cx='19' cy='16' r='5' fill='%235fb7e6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="web/page.css">
+<script src="web/text.js" defer></script>
+<script src="web/page.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="dim">smart-money-concepts-backtest · <span data-t="by">open source, by FibAlgo</span></span>
+  <nav><a href="https://github.com/FibAlgo/smart-money-concepts-backtest">GitHub</a><a id="other" href="?lang=zh" lang="zh-CN">中文</a></nav>
+</header>
+<main>
+  <h1 data-t="title">Do order blocks work on your chart?</h1>
+  <p class="lead" data-t="lead">Drop in candles from MetaTrader 5 or TradingView. The page counts how often order blocks, liquidity sweeps, OTE and other ICT / SMC rules were right on them. Then it counts the same rules on made-up markets where only luck decides, and shows you both.</p>
+
+  <section class="card drop" id="drop">
+    <strong data-t="drop">Drop your CSV file here</strong>
+    <p class="dim" data-t="need">At least 300 candles. 3,000 or more tell you much more.</p>
+    <div class="buttons">
+      <button class="main" id="choose" data-t="choose">Choose a file</button>
+      <button id="example" data-t="example">No file? Try a made-up chart</button>
+    </div>
+    <input type="file" id="file" accept=".csv,.txt,.tsv,text/csv,text/plain" multiple hidden>
+    <p><small data-t="private">Your file stays on this device. The counting runs in your browser, nothing is uploaded.</small></p>
+  </section>
+
+  <details>
+    <summary data-t="where">Where do I get the file?</summary>
+    <ul id="sources">
+      <li>MetaTrader 5, free: press Ctrl+U, choose the symbol and open the Bars tab. Pick the timeframe and the dates, click Request, then Export Bars.</li>
+      <li>TradingView, Plus plan or higher: choose Download chart data from the menu in the upper toolbar. You get the candles that your chart has loaded, so scroll left first.</li>
+      <li>Dukascopy, free: the CSV files of its Historical Data Export work as they are, gold and forex included.</li>
+      <li>Binance, free: the public candle files at data.binance.vision work as they are, once unzipped.</li>
+      <li>Anywhere else: a CSV with time, open, high, low and close. Daily files from investing.com or Nasdaq work too.</li>
+    </ul>
+  </details>
+
+  <section class="card" id="out" hidden>
+    <h2 id="headline" tabindex="-1"></h2>
+    <div id="facts"></div>
+    <p id="state" role="status"></p>
+    <div class="bar" id="bar"><i></i></div>
+    <div id="result"></div>
+    <div class="tools" id="tools" hidden>
+      <button id="more" hidden></button>
+      <button id="save" data-t="save">Save as a picture</button>
+      <button id="copy" data-t="copy">Copy the result</button>
+      <button id="second" data-t="second">Add a second market for SMT divergence</button>
+    </div>
+    <details id="all" hidden>
+      <summary data-t="all">All numbers, as the Python script prints them</summary>
+      <pre id="printed"></pre>
+    </details>
+    <input type="file" id="file2" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden>
+  </section>
+
+  <section class="card" id="fed">
+    <h2 data-t="fedTitle">The same rules on real exchange rates since 1974</h2>
+    <p id="fedText">Nine dollar rates from the Federal Reserve. None of the nine rules can be told apart from luck.</p>
+    <div id="fedTable"><img src="charts/overview.svg" width="908" height="439" alt="How often nine smart money rules were right on exchange rates since 1974, next to what pure luck gives. All nine lie inside the range of luck."></div>
+    <p class="dim" data-t="fedLimit">That doesn't prove the rules useless. The Fed publishes one rate a day, so there are no real wicks, no intraday candles and no gold. Your own chart is the better test.</p>
+  </section>
+
+  <section class="card">
+    <h2 data-t="howTitle">How does it count?</h2>
+    <ul id="how">
+      <li>Luck isn't always 50%. When price comes back to an order block, the bottom of the block is usually closer than the high it has to pass. So even in made-up markets, price reaches that high in well under half of the cases.</li>
+      <li>Every setup that fits the rule is counted, whatever the bias, the session or a second signal says. If you only take some of them, your result can differ.</li>
+      <li>It doesn't look into the future. The page cuts your chart off at five points and counts again. If a result changes because of later candles, it tells you.</li>
+      <li>Being right isn't earning money. Spreads, fees and slippage are left out.</li>
+    </ul>
+    <p><a id="rules" href="https://github.com/FibAlgo/smart-money-concepts-backtest#what-exactly-is-counted" data-t="rules">Every rule in detail, and the code</a></p>
+  </section>
+</main>
+<footer>
+  <p><span data-t="free1">Order blocks, liquidity, SMT divergence, killzones:</span> <a id="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page" data-t="free2">35 free TradingView indicators</a> <span data-t="free3">open with a free FibAlgo account.</span></p>
+  <p class="dim"><small data-t="legal">No trading advice. Not affiliated with TradingView, MetaQuotes or Binance. Rates: Federal Reserve H.10, calculations by FibAlgo.</small></p>
+</footer>
+</div>
+<noscript><p class="wrap">This page needs JavaScript. The same script also runs on the command line: github.com/FibAlgo/smart-money-concepts-backtest</p></noscript>
+</body>
+</html>

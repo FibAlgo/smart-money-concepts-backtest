@@ -6,6 +6,8 @@
 
 Every rule here is counted twice: on real prices, and on 1,000 made-up markets where only luck decides. Order blocks, liquidity sweeps, SMT divergence, breaker blocks, OTE and more, in one Python file. It comes with nine dollar exchange rates, the oldest since 1974, and also runs **on the chart you download from TradingView or MetaTrader 5**.
 
+**No Python? [Drop your file on this page](https://fibalgo.github.io/smart-money-concepts-backtest/)** and see it in your browser. The file stays on your computer.
+
 <img src='charts/overview.svg' alt='How often nine smart money rules were right on exchange rates since 1974, next to what pure luck gives. All nine lie inside the range of luck.'>
 
 **Luck isn't always 50%.** The made-up markets repeat every real move at its real size. A coin only decides up or down: one coin a day, the same for all nine rates. Take an order block: when price comes back, the bottom of the block is usually closer than the high it has to pass. So even on pure luck, the new high comes first only about 30% of the time.
@@ -21,6 +23,10 @@ On these exchange rates, none of the nine rows can be told apart from luck. That
 The picture shows one count per rule. We made 48 in all: five lie just outside their range, and luck alone would put two or three there. [How each rule is counted](#what-exactly-is-counted)
 
 ## Test your own chart
+
+**In the browser:** open [fibalgo.github.io/smart-money-concepts-backtest](https://fibalgo.github.io/smart-money-concepts-backtest/) and choose your file. It runs this same script, and nothing is uploaded.
+
+**On the command line:**
 
 ```
 git clone https://github.com/FibAlgo/smart-money-concepts-backtest
@@ -114,7 +120,7 @@ On your own file, every week or day below is one candle. Each rule is written fo
 | **Quarterly Theory** ([guide](https://fibalgo.com/education/quarterly-theory?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Monday to Thursday are the four quarters of the week. Wednesday moves against Tuesday. | 19,445 | 49.9% | 49.0–51.0% |
 
 - **Order blocks whose move broke the last swing high** held less often (22.9%) than the others (37.2%). Luck does the same (23.1% and 36.3%), because the new high is farther away.
-- **Cases** are the ones with a result. If neither end came within a year, or the data ended first, a case stays open and isn't in the table. The OTE guide counts those too, so it says 2,108 pullbacks instead of 2,014. An unchanged price counts as half. For SMT, each of the two markets counts as half.
+- **Cases** are the ones with a result. If neither end came within a year, or the data ended first, a case stays open and isn't in the table. The OTE guide counts those too, so it says 2,108 pullbacks instead of 2,014. An unchanged price counts as half; on the bank rates, Turtle Soup and Quarterly Theory leave it out. For SMT, each of the two markets counts as half.
 - **Compare a number only with the range next to it.** The rows ask different questions. A breaker turns price away in only a third of the cases, on pure luck too, because the far side of the block is usually closer than the last low.
 - **The weekly candles are built from one rate a day,** so their high is the highest of these rates, not the real wick. On your own file the real highs and lows count. If one candle touches both ends, the case is left out. Quarterly Theory needs fixed clock times and is only counted on the central bank rates.
 - **All 48 rows** are in [`results/fed.txt`](results/fed.txt), with other horizons, 1 to 1 and 2 to 1 targets, and OTE at 70.5% and 79%. Five lie just outside their range; luck alone would put two or three there, and in 11.5% of the made-up markets it's five or more. Price was on the reversal side one day after an SMT divergence in 52.9% of the cases (luck: 47.5% to 52.4%) and twelve weeks after a sweep in 44.8% (luck: 44.9% to 55.4%). The other three say that sweeps, SMT divergences and returns to an order block come up a little less often than on luck.
@@ -141,7 +147,7 @@ A swing high counts only after the candles to its right have closed. If you chan
 
 ## Tests, data and licence
 
-`python tests/test_rules.py` tries the rules on charts drawn by hand, `python tests/test_killzones.py` does the same with the killzones and their clocks, `python tests/test_numbers.py` counts the published numbers again.
+`python tests/test_rules.py` tries the rules on charts drawn by hand, `python tests/test_killzones.py` does the same with the killzones and their clocks, `python tests/test_numbers.py` counts the published numbers again, and `python tests/test_page.py` compares the page with the command line.
 
 Rates: Board of Governors of the Federal Reserve System, [Foreign Exchange Rates, H.10](https://www.federalreserve.gov/releases/h10/), and European Central Bank, euro reference rates, both up to 18 December 2026 and stored in [`data/`](data). All counts are our own calculations; neither bank has checked them. Code: [MIT](LICENSE). This project isn't affiliated with TradingView or MetaQuotes, and nothing here is trading advice.
 
