@@ -1,4 +1,5 @@
-"""Writes the two example files. They hold no real prices: two made-up markets that a random number generator moves, mostly together."""
+"""Writes the example files. They hold no real prices, only what a random number generator makes: two markets that move mostly together,
+for half a year, and one on the clock of a broker, for almost a year."""
 import os
 import random
 from datetime import datetime, timedelta, timezone
@@ -26,3 +27,15 @@ with open(os.path.join(HERE, 'random_mt5.csv'), 'w', newline='\n') as file:
     file.write('<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>\n')
     for t, o, h, l, c in files[1]:
         file.write('%s\t%.5f\t%.5f\t%.5f\t%.5f\t1000\t0\t2\n' % (t.strftime('%Y.%m.%d\t%H:%M:%S'), o, h, l, c))
+
+# The clock of a MetaTrader 5 server that is 7 hours ahead of New York all year, summer time included: --tz NY+7
+rnd, last = random.Random(2026), 1.1
+with open(os.path.join(HERE, 'random_mt5_year.csv'), 'w', newline='\n') as file:
+    file.write('<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>\n')
+    for t in (datetime(2026, 1, 5) + timedelta(hours=i) for i in range(50 * 7 * 24)):
+        if t.weekday() < 5:
+            walk = [last]
+            for _ in range(12):
+                walk.append(walk[-1] * exp(rnd.gauss(0, 0.0004 if 9 <= t.hour < 20 else 0.0002)))
+            file.write('%s\t%.5f\t%.5f\t%.5f\t%.5f\t1000\t0\t2\n' % (t.strftime('%Y.%m.%d\t%H:%M:%S'), last, max(walk), min(walk), walk[-1]))
+            last = walk[-1]

@@ -1,0 +1,126 @@
+$ python smc_backtest.py examples/random_mt5_year.csv --tz NY+7 --details
+random_mt5_year: 6,000 candles of 1 hour, 2026-01-04 to 2026-12-18
+  Check the clock: on a New York clock, the weeks in this file start at 17:00 (49 times). Forex opens on Sunday at 17:00 in New York, gold and US futures at 18:00.
+  If that is not when your market opens, the time zone is wrong, and so are the killzones.
+SMT divergence needs a second file with a market that usually moves together with this one.
+Look-ahead check: charts cut off at five points and counted again, 49,021 cases compared, none changed.
+1,000 coin-flip markets: the same moves, a coin decides the direction of each.
+
+                                                                 cases    real  coin-flip range                bullish bearish
+Order block holds                                                  892   38.3%   34.2% to 39.9%  inside          37.8%   38.9%
+Liquidity sweep reverses                                           220   52.3%   42.7% to 57.3%  inside          51.0%   53.4%
+Breaker block turns price away                                     405   36.0%   32.5% to 42.2%  inside          38.0%   34.0%
+Mitigation block turns price away                                  283   37.5%   33.0% to 44.6%  inside          39.8%   35.5%
+OTE pullback resumes the move                                      705   32.8%   29.5% to 36.0%  inside          30.1%   35.5%
+Weak high or low breaks first                                       65   61.5%   48.6% to 76.3%  inside          65.5%   58.3%
+Turtle Soup reverses                                               133   51.9%   41.4% to 58.1%  inside          50.8%   52.8%
+
+Order block: price comes back to it, then makes a new high (low) before it goes through the block
+  price came back to the block within 52 candles                 1,017   88.5%   86.0% to 89.9%  inside          87.0%   90.0%
+  the block held                                                   892   38.3%   34.2% to 39.9%  inside          37.8%   38.9%
+    the move had passed the last swing high                        461   32.5%   26.0% to 34.1%  inside          31.3%   33.6%
+    it had not                                                     431   44.5%   40.5% to 48.8%  inside          44.1%   45.0%
+    difference, points                                                  -12.0%  -20.6% to -8.7%  inside              -       -
+  body of the candle only                                          840   25.5%   21.8% to 27.4%  inside          24.2%   26.7%
+  swings with 3 candles on each side                               656   35.2%   32.0% to 38.8%  inside          34.1%   36.3%
+  half the time limit                                              839   39.5%   35.3% to 41.1%  inside          39.2%   39.7%
+
+Liquidity sweep: price passes a swing high (low) and closes back
+  first passes that closed back = sweeps                           593   37.1%   32.7% to 40.5%  inside          38.0%   36.4%
+  on the reversal side 1 candle later                              220   52.5%   43.0% to 57.3%  inside          51.0%   53.9%
+  on the reversal side 2 candles later                             220   54.1%   42.7% to 56.7%  inside          55.8%   52.6%
+  on the reversal side 4 candles later                             220   52.3%   42.7% to 57.3%  inside          51.0%   53.4%
+  on the reversal side 8 candles later                             220   50.5%   42.9% to 57.5%  inside          52.9%   48.3%
+  on the reversal side 12 candles later                            220   48.0%   42.6% to 57.7%  inside          47.6%   48.3%
+  the level was closed through within 4 candles                    220   54.5%   50.7% to 64.8%  inside          59.6%   50.0%
+  the level was closed through within 12 candles                   220   74.5%   65.8% to 78.5%  inside          76.9%   72.4%
+  target reached before the stop, 1 to 1                           195   52.8%   42.3% to 57.7%  inside          51.6%   54.0%
+  target reached before the stop, 2 to 1                           210   39.5%   29.4% to 43.2%  inside          38.6%   40.4%
+  closed past the level instead: further out 4 candles later       373   53.1%   43.9% to 56.3%  inside          48.8%   56.7%
+
+Breaker and mitigation block: a failed order block, price comes back to it and turns away
+  price came back to the failed block within 52 candles            760   91.3%   87.9% to 93.4%  inside          89.1%   93.5%
+  turned away                                                      688   36.6%   34.2% to 41.9%  inside          38.7%   34.6%
+    breaker block                                                  405   36.0%   32.5% to 42.2%  inside          38.0%   34.0%
+    mitigation block                                               283   37.5%   33.0% to 44.6%  inside          39.8%   35.5%
+    difference, points                                                   -1.4%   -8.7% to  5.6%  inside              -       -
+
+Optimal trade entry: a pullback into the leg, then a new high (low) before the leg is lost
+  pullback to 62%                                                  705   32.8%   29.5% to 36.0%  inside          30.1%   35.5%
+  pullback to 70.5%                                                670   25.7%   22.2% to 28.5%  inside          24.6%   26.9%
+  pullback to 79%                                                  640   18.3%   15.3% to 20.8%  inside          18.3%   18.2%
+  pullback to 62% that turned before 79%                           705   17.7%   15.4% to 20.9%  inside          14.5%   21.1%
+
+Strong and weak highs and lows: price passes the weak line first
+  all cases                                                         65   61.5%   48.6% to 76.3%  inside          65.5%   58.3%
+    price stood near the strong line                                14   21.4%    5.3% to 53.8%  too few cases    0.0%   33.3%
+    about halfway                                                   18   61.1%   23.1% to 80.0%  too few cases   87.5%   40.0%
+    near the weak line                                              33   78.8%   65.5% to 92.3%  inside          75.0%   82.4%
+
+Turtle Soup: a new 20-candle high (low) fails
+  same candle, on the reversal side 1 candle later                 133   51.9%   41.4% to 58.1%  inside          50.8%   52.8%
+  same candle, on the reversal side 4 candles later                134   49.3%   42.1% to 57.6%  inside          54.1%   45.2%
+
+Killzones on a New York clock: Asia 20:00 to 00:00, London 02:00 to 05:00, New York 07:00 to 10:00.
+A window sweeps only the high or only the low of the window before it. Is its last close back inside?
+
+                         cases    real  coin-flip range                   high     low  the same windows at other hours
+London sweeps Asia         188   26.1%   19.7% to 32.0%  inside          21.2%   31.5%  20.7% to 40.3%, higher at 14 of 18
+New York sweeps London     207   32.9%   25.4% to 37.1%  inside          28.7%   36.8%  18.8% to 35.6%, higher at 5 of 19
+
+high, low: the result after a sweep of the high, and of the low. Other hours: both windows moved by 1 to 23 hours, the lowest and the
+highest result. Hours in which your market is closed are left out.
+
+London after Asia
+  days with a sweep of only the high or only the low               250   75.2%   67.6% to 77.6%  inside
+  days with a sweep of both                                        250   23.2%   20.8% to 30.8%  inside
+  closed back inside, Asia from 20:00, London from 02:00 *         188   26.1%   19.7% to 32.0%  inside
+  closed back inside, Asia from 21:00, London from 03:00           195   26.7%   17.6% to 28.3%  inside
+  closed back inside, Asia from 22:00, London from 04:00           197   22.8%   14.9% to 25.7%  inside
+  closed back inside, Asia from 23:00, London from 05:00           198   23.2%   20.6% to 31.6%  inside
+  closed back inside, Asia from 00:00, London from 06:00           207   33.8%   24.1% to 36.2%  inside
+  closed back inside, Asia from 01:00, London from 07:00           202   32.7%   25.9% to 37.7%  inside
+  closed back inside, Asia from 02:00, London from 08:00           201   35.3%   27.9% to 40.0%  inside
+  closed back inside, Asia from 03:00, London from 09:00           207   38.2%   27.1% to 40.1%  inside
+  closed back inside, Asia from 04:00, London from 10:00           198   30.3%   27.3% to 39.9%  inside
+  closed back inside, Asia from 05:00, London from 11:00           199   30.7%   27.1% to 39.6%  inside
+  closed back inside, Asia from 06:00, London from 12:00           192   28.6%   26.0% to 39.6%  inside
+  closed back inside, Asia from 07:00, London from 13:00           169   20.7%   22.5% to 35.3%  BELOW
+  closed back inside, Asia from 08:00, London from 14:00           163   25.2%   25.2% to 38.7%  inside
+  closed back inside, Asia from 11:00, London from 17:00           139   40.3%   30.3% to 45.9%  inside
+  closed back inside, Asia from 12:00, London from 18:00           153   38.6%   29.1% to 45.0%  inside
+  closed back inside, Asia from 13:00, London from 19:00           163   35.6%   26.9% to 40.7%  inside
+  closed back inside, Asia from 17:00, London from 23:00           207   31.9%   28.2% to 40.7%  inside
+  closed back inside, Asia from 18:00, London from 00:00           201   29.9%   24.9% to 37.6%  inside
+  closed back inside, Asia from 19:00, London from 01:00           208   26.4%   22.0% to 34.5%  inside
+
+New York after London
+  days with a sweep of only the high or only the low               250   82.8%   78.8% to 88.0%  inside
+  days with a sweep of both                                        250    8.4%    5.2% to 11.6%  inside
+  closed back inside, London from 02:00, New York from 07:00 *     207   32.9%   25.4% to 37.1%  inside
+  closed back inside, London from 03:00, New York from 08:00       211   32.2%   25.8% to 37.8%  inside
+  closed back inside, London from 04:00, New York from 09:00       213   34.3%   25.3% to 38.5%  inside
+  closed back inside, London from 05:00, New York from 10:00       207   28.5%   25.6% to 37.9%  inside
+  closed back inside, London from 06:00, New York from 11:00       205   29.8%   25.6% to 37.4%  inside
+  closed back inside, London from 07:00, New York from 12:00       205   27.8%   25.5% to 38.5%  inside
+  closed back inside, London from 08:00, New York from 13:00       180   22.2%   22.3% to 34.4%  BELOW
+  closed back inside, London from 09:00, New York from 14:00       177   23.2%   24.9% to 37.8%  BELOW
+  closed back inside, London from 12:00, New York from 17:00       160   35.6%   28.3% to 43.1%  inside
+  closed back inside, London from 13:00, New York from 18:00       160   33.8%   25.9% to 40.0%  inside
+  closed back inside, London from 14:00, New York from 19:00       174   33.3%   25.7% to 39.0%  inside
+  closed back inside, London from 17:00, New York from 22:00       207   29.5%   25.6% to 37.5%  inside
+  closed back inside, London from 18:00, New York from 23:00       205   27.3%   26.2% to 37.8%  inside
+  closed back inside, London from 19:00, New York from 00:00       200   26.0%   22.2% to 34.5%  inside
+  closed back inside, London from 20:00, New York from 01:00       191   24.1%   19.1% to 30.8%  inside
+  closed back inside, London from 21:00, New York from 02:00       175   20.6%   16.3% to 28.4%  inside
+  closed back inside, London from 22:00, New York from 03:00       184   22.8%   13.4% to 24.3%  inside
+  closed back inside, London from 23:00, New York from 04:00       186   18.8%   12.0% to 21.9%  inside
+  closed back inside, London from 00:00, New York from 05:00       192   22.9%   19.3% to 30.0%  inside
+  closed back inside, London from 01:00, New York from 06:00       208   33.2%   23.2% to 35.2%  inside
+
+* the killzones themselves; the lines below them are the same windows, moved
+
+inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
+in 29% of the coin-flip markets at least one of these 7 rows was outside. Only compare a number with the range in its own row.
+No spreads, no fees, no advice. Rules: https://github.com/FibAlgo/smart-money-concepts-backtest
+

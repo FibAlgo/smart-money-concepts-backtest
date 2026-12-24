@@ -16,5 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python tests/test_rules.py
+      - run: python tests/test_killzones.py
       - run: python tests/test_numbers.py
       - run: python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv --coins 50 --details
+      - run: python smc_backtest.py examples/random_mt5_year.csv --tz NY+7 --coins 50

@@ -1,8 +1,15 @@
 $ python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv --details
 random_tradingview: 3,000 candles of 1 hour, 2026-01-05 to 2026-06-26
+  Check the clock: on a New York clock, the weeks in this file start at 20:00 (16 times) and 19:00 (8 times). Forex opens on Sunday at 17:00 in New York, gold and US futures at 18:00.
+  If that is not when your market opens, the time zone is wrong, and so are the killzones.
 random_mt5: 3,000 candles of 1 hour, 2026-01-05 to 2026-06-26
+  Killzones left out: the times in this file do not say in which time zone they are. MetaTrader writes the clock of your broker's server. Name it:
+    --tz NY+7      7 hours ahead of New York all year: a forex week starts at 00:00, as with many brokers
+    --tz LONDON+2  2 hours ahead of London all year: summer time starts on the European date
+    --tz UTC+3     no summer time
+    The weeks in this file start at 00:00 (24 times). Forex opens on Sunday at 17:00 in New York, gold and US futures at 18:00.
 SMT divergence: 3,000 shared candles, their moves correlate 0.71
-Look-ahead check: charts cut off at five points and counted again, 28,415 cases compared, none changed.
+Look-ahead check: charts cut off at five points and counted again, 37,898 cases compared, none changed.
 1,000 coin-flip markets: the same moves, a coin decides the direction of each.
 
                                                                  cases    real  coin-flip range                bullish bearish
@@ -71,6 +78,61 @@ Strong and weak highs and lows: price passes the weak line first
 Turtle Soup: a new 20-candle high (low) fails
   same candle, on the reversal side 1 candle later                 115   51.3%   41.5% to 58.1%  inside          51.9%   50.8%
   same candle, on the reversal side 4 candles later                116   43.1%   41.7% to 58.4%  inside          38.2%   47.5%
+
+Killzones on a New York clock: Asia 20:00 to 00:00, London 02:00 to 05:00, New York 07:00 to 10:00.
+A window sweeps only the high or only the low of the window before it. Is its last close back inside?
+
+                         cases    real  coin-flip range                   high     low  the same windows at other hours
+London sweeps Asia          94   36.2%   20.0% to 37.0%  inside          37.0%   35.0%  20.2% to 41.1%, higher at 4 of 16
+New York sweeps London      98   26.5%   21.7% to 38.3%  inside          27.3%   25.9%  16.7% to 40.6%, higher at 14 of 17
+
+high, low: the result after a sweep of the high, and of the low. Other hours: both windows moved by 1 to 23 hours, the lowest and the
+highest result. Hours in which your market is closed are left out.
+
+London after Asia
+  days with a sweep of only the high or only the low               125   75.2%   69.6% to 84.0%  inside
+  days with a sweep of both                                        125   23.2%   14.4% to 27.2%  inside
+  closed back inside, Asia from 20:00, London from 02:00 *          94   36.2%   20.0% to 37.0%  inside
+  closed back inside, Asia from 21:00, London from 03:00            89   20.2%   16.3% to 33.3%  inside
+  closed back inside, Asia from 22:00, London from 04:00            91   20.9%   15.8% to 32.2%  inside
+  closed back inside, Asia from 23:00, London from 05:00           101   26.7%   16.7% to 32.0%  inside
+  closed back inside, Asia from 00:00, London from 06:00           101   32.7%   20.2% to 36.9%  inside
+  closed back inside, Asia from 01:00, London from 07:00            99   29.3%   22.8% to 39.3%  inside
+  closed back inside, Asia from 02:00, London from 08:00           106   27.4%   23.3% to 40.5%  inside
+  closed back inside, Asia from 03:00, London from 09:00           107   25.2%   24.8% to 43.0%  inside
+  closed back inside, Asia from 04:00, London from 10:00           101   30.7%   25.2% to 44.9%  inside
+  closed back inside, Asia from 05:00, London from 11:00           101   33.7%   24.8% to 41.9%  inside
+  closed back inside, Asia from 06:00, London from 12:00            98   37.8%   22.5% to 40.2%  inside
+  closed back inside, Asia from 07:00, London from 13:00            87   39.1%   20.2% to 38.4%  ABOVE
+  closed back inside, Asia from 08:00, London from 14:00            78   34.6%   23.5% to 43.9%  inside
+  closed back inside, Asia from 09:00, London from 15:00            74   36.5%   27.1% to 48.6%  inside
+  closed back inside, Asia from 10:00, London from 16:00            82   35.4%   28.2% to 48.7%  inside
+  closed back inside, Asia from 14:00, London from 20:00            87   33.3%   23.3% to 43.0%  inside
+  closed back inside, Asia from 15:00, London from 21:00            90   41.1%   24.4% to 42.9%  inside
+
+New York after London
+  days with a sweep of only the high or only the low               125   78.4%   77.6% to 89.6%  inside
+  days with a sweep of both                                        125   12.8%    5.6% to 16.0%  inside
+  closed back inside, London from 02:00, New York from 07:00 *      98   26.5%   21.7% to 38.3%  inside
+  closed back inside, London from 03:00, New York from 08:00       107   28.0%   21.7% to 38.7%  inside
+  closed back inside, London from 04:00, New York from 09:00       106   21.7%   22.3% to 40.6%  BELOW
+  closed back inside, London from 05:00, New York from 10:00        97   28.9%   23.8% to 40.9%  inside
+  closed back inside, London from 06:00, New York from 11:00       106   31.1%   22.3% to 40.4%  inside
+  closed back inside, London from 07:00, New York from 12:00       102   33.3%   21.8% to 38.8%  inside
+  closed back inside, London from 08:00, New York from 13:00        96   40.6%   20.7% to 37.6%  ABOVE
+  closed back inside, London from 09:00, New York from 14:00        83   34.9%   23.5% to 43.4%  inside
+  closed back inside, London from 10:00, New York from 15:00        83   36.1%   27.6% to 46.7%  inside
+  closed back inside, London from 11:00, New York from 16:00        96   35.4%   27.2% to 46.0%  inside
+  closed back inside, London from 15:00, New York from 20:00        89   33.7%   22.0% to 40.7%  inside
+  closed back inside, London from 16:00, New York from 21:00        92   38.0%   22.2% to 41.4%  inside
+  closed back inside, London from 20:00, New York from 01:00       100   33.0%   18.6% to 36.5%  inside
+  closed back inside, London from 21:00, New York from 02:00        86   31.4%   15.9% to 32.6%  inside
+  closed back inside, London from 22:00, New York from 03:00        84   16.7%   13.8% to 30.7%  inside
+  closed back inside, London from 23:00, New York from 04:00        86   19.8%   13.0% to 28.7%  inside
+  closed back inside, London from 00:00, New York from 05:00       101   26.7%   14.0% to 29.2%  inside
+  closed back inside, London from 01:00, New York from 06:00        99   33.3%   18.5% to 34.7%  inside
+
+* the killzones themselves; the lines below them are the same windows, moved
 
 inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
 in 32% of the coin-flip markets at least one of these 8 rows was outside. Only compare a number with the range in its own row.

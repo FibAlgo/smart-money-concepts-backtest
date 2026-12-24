@@ -9,6 +9,7 @@
     --coins 200      fewer coin-flip markets: quicker, but a rougher range
     --data ecb       the European Central Bank's rates since 1999 instead of the Fed's
     --svg out.svg    also draw the table as a picture
+    --tz NY+7        the clock of a MetaTrader file with candles of 1 hour or less, so that the killzones are counted too
 
 A coin-flip market has the same moves as the real one, each as large as it was and at its own time, but a coin decides the
 direction. If the real result lies inside the range of 95 percent of those markets, it can't be told apart from chance.
@@ -28,6 +29,7 @@ import time
 from bisect import bisect_right
 from collections import Counter, namedtuple
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import accumulate
 from math import ceil, exp, floor, log, sqrt
@@ -333,6 +335,148 @@ def quarterly(rates):
             yield 'year', year, turned(*(rates[d] for d in ends[:3]))
 
 
+# --- killzones -------------------------------------------------------------------------------------------------------
+
+WINDOWS = {'Asia': (20, 4), 'London': (2, 3), 'New York': (7, 3)}  # first hour on a New York clock, length in hours
+SESSIONS = (('Asia', 'London'), ('London', 'New York'))
+
+
+def killzones(chart, path):
+    """A window passes the high or the low of the window before it, but not both. Right: its last candle closes back inside.
+
+    A close exactly at the old high or low is inside. The case is known when the first candle after the window opens.
+    """
+    _, h, l, c = path
+    out = []
+    for (pair, move), a, b, first, end in chart.nights:
+        top, bottom, last = max(h[a:b]), min(l[a:b]), c[end - 1]
+        over, under = max(h[first:end]) > top, min(l[first:end]) < bottom
+        if over != under:
+            out.append(((pair, move), under, end, int(last <= top if over else last >= bottom)))
+        if not move:
+            out += [((pair, 'one side'), True, end, int(over != under)), ((pair, 'both sides'), True, end, int(over and under))]
+    return out
+
+
+def windows(times):
+    """Every stretch of 3 or 4 hours on a New York clock that has candles: {(hour of the day in which it starts, length): stretches}.
+
+    A stretch is [number of its first hour, first candle, the candle after its last one, how many of its hours have candles, the last such hour].
+    """
+    out, start_of_time = {}, datetime(1970, 1, 1)
+    for i, t in enumerate(times):
+        now = (on_clock('NY', t) - start_of_time) // timedelta(hours=1)
+        for length in (3, 4):
+            for start in range(now - length + 1, now + 1):
+                found = out.setdefault((start % 24, length), [])
+                if not found or found[-1][0] != start:
+                    found.append([start, i, i, 0, None])
+                one = found[-1]
+                one[2] = i + 1
+                if one[4] != now:
+                    one[3:] = one[3] + 1, now
+    return out
+
+
+def night_pairs(times, moves):
+    """The pairs of windows to count: ((names, hours moved), first candle of the first window, the candle after it, the same two for the second).
+
+    Both belong to the same night, and the file holds a candle before the first window and one after the second.
+    """
+    found, out = windows(times), []
+    for pair, hours in moves.items():
+        (one, long), (two, short) = (WINDOWS[name] for name in pair)
+        for move in hours:
+            before = {x[0]: x[1:3] for x in found.get(((one + move) % 24, long), ())}
+            for start, first, end, _, _ in found.get(((two + move) % 24, short), ()):
+                a, b = before.get(start - (two - one) % 24, (0, 0))
+                if a and end < len(times):
+                    out.append(((pair, move), a, b, first, end))
+    return out
+
+
+def open_hours(times):
+    """{pair: [0 and every number of hours by which both windows can be moved without running into a time when the market is closed]}"""
+    whole = {}
+    for (start, length), found in windows(times).items():
+        found = [x[3] == length for x in found if x[1] and x[2] < len(times)]
+        whole[start, length] = sum(found) >= 0.9 * len(found) > 0
+    return {pair: [0] + [move for move in range(1, 24) if all(whole.get(((WINDOWS[name][0] + move) % 24, WINDOWS[name][1])) for name in pair)]
+            for pair in SESSIONS}
+
+
+# --- clocks ----------------------------------------------------------------------------------------------------------
+
+CLOCKS = {'UTC': 0, 'GMT': 0, 'LONDON': 0, 'NY': -5}  # hours from UTC; London and New York add one in summer
+FILE_TIME = timezone(timedelta(0), 'not named')  # a file that names no time zone is read as UTC until --tz says better
+
+
+def sunday(year, month, n):
+    """The n-th Sunday of a month. 0 is the last one of the month before."""
+    first = datetime(year, month, 1)
+    return first + timedelta(days=(6 - first.weekday()) % 7 + 7 * (n - 1))
+
+
+@lru_cache(maxsize=None)
+def summer(city, year):
+    """When summer time starts and ends, in UTC"""
+    if city == 'NY':
+        start, end = (sunday(year, 3, 2), sunday(year, 11, 1)) if year > 2006 else (sunday(year, 4, 1), sunday(year, 11, 0))
+        return start + timedelta(hours=7), end + timedelta(hours=6)
+    return sunday(year, 4, 0) + timedelta(hours=1), sunday(year, 11, 0) + timedelta(hours=1)
+
+
+def on_clock(city, t):
+    """What a clock in that city shows at the time t, which is in UTC"""
+    t = t.replace(tzinfo=None)
+    saving = city in ('NY', 'LONDON') and summer(city, t.year)[0] <= t < summer(city, t.year)[1]
+    return t + timedelta(hours=CLOCKS[city] + saving)
+
+
+def to_utc(clock, t):
+    """The time t of a file, read on the clock that --tz names"""
+    city, plus = clock
+    shown = t.replace(tzinfo=None) - plus
+    for saving in (1, 0):
+        utc = shown - timedelta(hours=CLOCKS[city] + saving)
+        if on_clock(city, utc) == shown:
+            break
+    return utc.replace(tzinfo=timezone.utc)
+
+
+def read_clock(text):
+    """'NY+7' is a clock that always shows 7 hours more than New York"""
+    found = re.fullmatch(r'(UTC|GMT|NY|LONDON)(?:([+-])(\d\d?)(?::([0-5]\d))?)?', text.strip().upper().replace('AMERICA/NEW_YORK', 'NY').replace('EUROPE/LONDON', 'LONDON'))
+    if not found:
+        raise argparse.ArgumentTypeError('%s is no clock this script knows. Write for example NY+7, LONDON+2, UTC+3 or NY' % text)
+    city, sign, hours, minutes = found.groups()
+    return city, timedelta(hours=int(hours or 0), minutes=int(minutes or 0)) * (-1 if sign == '-' else 1)
+
+
+def week_starts(times):
+    """The clock time of the first candle after every break of more than a day, the two most frequent ones"""
+    seen = Counter(b.strftime('%H:%M') for a, b in zip(times, times[1:]) if b - a > timedelta(days=1))
+    return ' and '.join('%s (%s)' % (t, '%d times' % n if n > 1 else 'once') for t, n in seen.most_common(2))
+
+
+def open_killzones(chart, minutes, zoned, clock):
+    """Get the killzones of a chart ready if its candles are short enough and its time zone is known. Gives what the reader should know."""
+    if minutes > 60:
+        return ['  Killzones left out: they need candles of 1 hour or less.']
+    opens = 'Forex opens on Sunday at 17:00 in New York, gold and US futures at 18:00.'
+    if not zoned and not clock:
+        starts = week_starts(chart.times)
+        return ['  Killzones left out: the times in this file do not say in which time zone they are. MetaTrader writes the clock of your broker\'s server. Name it:\n'
+                '    --tz NY+7      7 hours ahead of New York all year: a forex week starts at 00:00, as with many brokers\n'
+                '    --tz LONDON+2  2 hours ahead of London all year: summer time starts on the European date\n'
+                '    --tz UTC+3     no summer time' + ('\n    The weeks in this file start at %s. %s' % (starts, opens) if starts else '')]
+    chart.count_windows(open_hours(chart.times))
+    starts = week_starts([on_clock('NY', t) for t in chart.times])
+    return (['  The times in this file name their time zone, so --tz is not needed and not used.'] if zoned and clock else []) + (
+        ['  Check the clock: on a New York clock, the weeks in this file start at %s. %s\n'
+         '  If that is not when your market opens, the time zone is wrong, and so are the killzones.' % (starts, opens)] if starts else [])
+
+
 # --- charts and coins ------------------------------------------------------------------------------------------------
 
 class Chart:
@@ -345,6 +489,7 @@ class Chart:
     def __init__(self, name, times, prices, concepts=None):
         self.name, self.times, self.prices, self.concepts = name, times, prices, concepts
         self.flat = not isinstance(prices, tuple)
+        self.moves, self.nights = None, []
         if self.flat:
             p = [log(x) for x in prices]
             self.path, self.shape = (p, p, p, p), [b - a for a, b in zip(p, p[1:])]
@@ -380,7 +525,14 @@ class Chart:
     def cut(self, end):
         """The same chart, ended before step `end`."""
         prices = self.prices[:end] if self.flat else tuple(side[:end] for side in self.prices)
-        return Chart(self.name, self.times[:end], prices, self.concepts)
+        chart = Chart(self.name, self.times[:end], prices, self.concepts)
+        if self.moves:
+            chart.count_windows(self.moves)
+        return chart
+
+    def count_windows(self, moves):
+        """Count the killzones too, at their own hours and moved by all these numbers of hours"""
+        self.moves, self.nights = moves, night_pairs(self.times, moves)
 
     def candles(self, path):
         if not self.flat:
@@ -428,6 +580,7 @@ def follow(chart, path, details=False):
             for x in (1, 4):
                 move = (C[t + x] - C[t]) * (1 if up else -1) if t + x < len(C) else 0
                 out.append((('turtle', x), up, t, int(move > 0) if move else None))
+        out.extend((('killzone', name), up, start, right) for name, up, start, right in killzones(chart, path))
     return out
 
 
@@ -632,7 +785,7 @@ def read_time(text, day_first=True):
             number /= 1000
         return datetime(1970, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=number)
     when = datetime.fromisoformat(text[:10].replace('.', '-').replace('/', '-') + text[10:])
-    return when.replace(tzinfo=timezone.utc) if when.tzinfo is None else when.astimezone(timezone.utc)
+    return when.replace(tzinfo=FILE_TIME) if when.tzinfo is None else when.astimezone(timezone.utc)
 
 
 def read_candles(path):
@@ -665,10 +818,12 @@ def read_candles(path):
         cell = cell.strip().lstrip('$')
         return float(cell.replace('.', '').replace(',', '.') if decimal_comma and ',' in cell else cell.replace(',', ''))
 
+    utc = any(word in head[i] for i in when for word in ('gmt', 'utc'))  # Dukascopy names the time zone at the top of the column
     found, bad = {}, 0
     for row in rows:
         try:
             t = read_time(' '.join(row[i].strip() for i in when), day_first)
+            t = t.replace(tzinfo=timezone.utc) if utc else t
             o, h, l, c = (price(row[i]) for i in places)
             if not 0 < l <= min(o, c) <= max(o, c) <= h < float('inf'):
                 raise ValueError
@@ -685,14 +840,16 @@ def chart_of(name, candles):
     return Chart(name, [x[0] for x in candles], tuple(list(side) for side in list(zip(*candles))[1:]))
 
 
-def own_charts(paths):
+def own_charts(paths, clock=None):
     """The charts, SMT pairs made of the candles that two files share, and what the reader should know about them"""
     charts, notes, files = [], [], []
     for path in paths:
         candles, bad = read_candles(path)
         name = os.path.splitext(os.path.basename(path))[0]
         gaps = sorted((b[0] - a[0]).total_seconds() for a, b in zip(candles, candles[1:]))
-        minutes = gaps[len(gaps) // 2] / 60
+        minutes, zoned = gaps[len(gaps) // 2] / 60, candles[0][0].tzinfo is not FILE_TIME
+        if clock and not zoned and minutes < 1380:
+            candles = [(t,) + x for t, x in sorted({to_utc(clock, x[0]): x[1:] for x in candles}.items())]
         if minutes >= 1380:  # exchanges stamp the same day with different hours, some with the evening before
             candles = [(day,) + x for day, x in {(x[0] + timedelta(hours=3)).replace(hour=0, minute=0, second=0): x[1:] for x in candles}.items()]
         files.append((name, candles))
@@ -702,11 +859,17 @@ def own_charts(paths):
             size = round(minutes, 2)
         note = '%s: %s candles of %g %s%s, %s to %s' % (name, format(len(candles), ','), size, word, 's' * (size > 1), candles[0][0].date(), candles[-1][0].date())
         notes.append(note + (', %d unreadable rows left out' % bad if bad else ''))
+        notes += open_killzones(charts[-1], minutes, zoned, clock)
         c = charts[-1].path[3]
         drift = (c[-1] - c[0]) / sqrt(sum(x[3] ** 2 for x in charts[-1].shape))
         if abs(drift) > 1.5:
             notes.append('  It %s %.0f%% in that time. That helps %s setups and hurts %s ones, and the coin-flip markets have no such trend.\n'
                          '  Compare the last two columns.' % (('rose', 100 * c[-1] / c[0] - 100, 'bullish', 'bearish') if drift > 0 else ('fell', 100 - 100 * c[-1] / c[0], 'bearish', 'bullish')))
+    ready = [chart for chart in charts if chart.moves]
+    if len(ready) == 2:  # count both at the same hours
+        shared = {pair: [move for move in hours if move in ready[1].moves[pair]] for pair, hours in ready[0].moves.items()}
+        for chart in ready:
+            chart.count_windows(shared)
     pairs = []
     if len(files) == 1:
         notes.append('SMT divergence needs a second file with a market that usually moves together with this one.')
@@ -837,6 +1000,37 @@ def report(results, own, details):
     return [(PICTURE.get(row, label).format(**unit), r) for row, label, r in main]
 
 
+def killzone_table(results, charts, details):
+    """The killzones, next to the coin flips and next to the same windows at other hours of the day"""
+    moves = next((chart.moves for chart in charts if chart.moves), {})
+    found = {(pair, move): results.row(('killzone', (pair, move))) for pair, hours in moves.items() for move in hours}
+    if not any(found.get((pair, 0)) for pair in moves):
+        return
+    print('\nKillzones on a New York clock: %s.\nA window sweeps only the high or only the low of the window before it. Is its last close back inside?\n' % ', '.join(
+        '%s %02d:00 to %02d:00' % (name, start, (start + length) % 24) for name, (start, length) in WINDOWS.items()))
+    print('%-22s %7s %7s  %-15s  %-13s %7s %7s  %s' % ('', 'cases', 'real', 'coin-flip range', '', 'high', 'low', 'the same windows at other hours'))
+    for pair in moves:
+        r = found[pair, 0]
+        if r:
+            others = [found[pair, move][1] for move in moves[pair] if move and found[pair, move] and found[pair, move][0] >= 30]
+            print('%-77s' % line('%s sweeps %s' % pair[::-1], r[:4] + (r[5], r[4]), True, 22) + (
+                '  %.1f%% to %.1f%%, higher at %d of %d' % (min(others), max(others), sum(x > r[1] for x in others), len(others)) if others else '  too few cases'))
+    print('\nhigh, low: the result after a sweep of the high, and of the low. Other hours: both windows moved by 1 to 23 hours, the lowest and the\n'
+          'highest result. Hours in which your market is closed are left out.')
+    for pair in moves if details else ():
+        print('\n%s after %s' % pair[::-1])
+        for name, label in (('one side', 'days with a sweep of only the high or only the low'), ('both sides', 'days with a sweep of both')):
+            r = results.row(('killzone', (pair, name)))
+            if r:
+                print(line('  ' + label, r, False, 62))
+        for move in moves[pair]:
+            if found[pair, move]:
+                print(line('  closed back inside, %s from %02d:00, %s from %02d:00%s' % (
+                    pair[0], (WINDOWS[pair[0]][0] + move) % 24, pair[1], (WINDOWS[pair[1]][0] + move) % 24, '' if move else ' *'), found[pair, move], False, 62))
+    if details:
+        print('\n* the killzones themselves; the lines below them are the same windows, moved')
+
+
 def picture(main, title, blue, below):
     """The main table as an SVG"""
     low, high = 10 * floor(min(min(r[1], r[2]) for _, r in main) / 10), 10 * ceil(max(max(r[1], r[3]) for _, r in main) / 10)
@@ -880,6 +1074,7 @@ def main():
     parser.add_argument('--coins', type=int, default=1000, help='number of coin-flip markets (1000)')
     parser.add_argument('--data', choices=sorted(BANKS), default='fed', help='central bank rates to use without a file (fed)')
     parser.add_argument('--svg', help='also draw the main table into this file')
+    parser.add_argument('--tz', type=read_clock, metavar='NY+7', help='the clock of a file that names no time zone, for the killzones: NY+7, LONDON+2, UTC+3')
     parser.add_argument('--workers', type=int, default=min(8, os.cpu_count() or 1), help='processes that work side by side')
     q = parser.parse_args()
     if len(q.files) > 2:
@@ -888,7 +1083,7 @@ def main():
         sys.stdout.reconfigure(encoding='utf-8')
     own, groups = bool(q.files), None
     if own:
-        charts, pairs, notes = own_charts(q.files)
+        charts, pairs, notes = own_charts(q.files, q.tz)
         below = '%s, %s to %s' % (' and '.join(chart.name for chart in charts), charts[0].times[0].date(), charts[0].times[-1].date())
     else:
         rates = bank_rates(q.data)
@@ -909,6 +1104,7 @@ def main():
     main_rows = report(results, own, q.details)
     if not main_rows:
         sys.exit('No cases found.')
+    killzone_table(results, charts, q.details)
     rows, lucky = results.lucky([row for row, _ in MAIN])
     print('\ninside: can\'t be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;\n'
           'in %.0f%% of the coin-flip markets at least one of these %d rows was outside. Only compare a number with the range in its own row.' % (lucky, rows))

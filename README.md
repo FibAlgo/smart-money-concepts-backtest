@@ -67,6 +67,36 @@ It needs at least 300 candles; 3,000 or more tell you much more.
 
 `--details` prints every row. `--svg result.svg` draws the picture for your chart. 3,000 candles take about half a minute, 20,000 a few minutes; `--coins 200` is quicker, but the range gets rougher.
 
+## London sweeps Asia: does price come back?
+
+On candles of 1 hour or less, the script also counts killzones: Asia 20:00 to 00:00, London 02:00 to 05:00 and New York 07:00 to 10:00, in New York time. London passes only the high or only the low of the Asian range. Is its last close back inside that range? Then the same for New York after London.
+
+On a 1-hour gold chart, our [open-source TradingView indicator](https://github.com/FibAlgo/free-tradingview-indicators/blob/main/indicators/ict-session-killzones-sweep-outcome-record.pine) counted 805 such London sweeps up to 24 December 2026. Price was back inside after 38% of them. Is that more than luck? The indicator can't tell. This script can, on your own file. It uses the same rule, so the two counts differ by no more than the first and the last night and days after a gap in the data. Here with made-up prices:
+
+```
+$ python smc_backtest.py examples/random_mt5_year.csv --tz NY+7
+
+                         cases    real  coin-flip range                   high     low  the same windows at other hours
+London sweeps Asia         188   26.1%   19.7% to 32.0%  inside          21.2%   31.5%  20.7% to 40.3%, higher at 14 of 18
+New York sweeps London     207   32.9%   25.4% to 37.1%  inside          28.7%   36.8%  18.8% to 35.6%, higher at 5 of 19
+```
+
+- **coin-flip range:** what pure luck gives with your own candles. Each one keeps its size and its time of day, a coin decides whether it goes up or down.
+- **high, low:** the result after a sweep of the high, and after a sweep of the low.
+- **the same windows at other hours:** both windows moved by 1 to 23 hours. If many other hours come back as often, it isn't the killzone. Some hours are busier than others, so `--details` shows what luck gives at each of them ([example](results/example_killzones.txt)).
+- **Back inside isn't a profit.** It only says where the last candle of the window closed.
+- **1-hour candles are best.** The windows start and end on the hour, so 15-minute candles give the same count, but a file with as many rows covers only a quarter of the days.
+
+**Which clock does your file use?** TradingView and Dukascopy name it in the file, there is nothing to do. MetaTrader writes the clock of your broker's server and doesn't say which one that is. The script doesn't guess, so tell it:
+
+| Your broker's clock | Add |
+|---|---|
+| 7 hours ahead of New York all year. A forex week starts at 00:00, as with many brokers | `--tz NY+7` |
+| 2 hours ahead of London all year. Summer time starts on the European date | `--tz LONDON+2` |
+| The same all year, no summer time | `--tz UTC+3` |
+
+Then check the line about your weeks. On a New York clock, forex opens on Sunday at 17:00, gold and US futures at 18:00. If your weeks start at another hour, or some of them an hour off, the clock is wrong. Only a holiday can add an odd one.
+
 ## What exactly is counted?
 
 On your own file, every week or day below is one candle. Each rule is written for one direction here, the other one is its mirror image.
@@ -100,7 +130,7 @@ A swing high counts only after the candles to its right have closed. If you chan
 ## What this can't tell you
 
 - **Small edges can hide.** Most ranges are 4 to 10 points wide.
-- **Fair value gaps, killzones, sessions, volume and combinations of setups aren't counted.**
+- **Fair value gaps, volume and combinations of setups aren't counted.** Killzones only on your own file, because the central banks publish one rate a day.
 - **Being right isn't earning money.** Spreads, fees and slippage are left out.
 
 ## Others who count or code this
@@ -111,7 +141,7 @@ A swing high counts only after the candles to its right have closed. If you chan
 
 ## Tests, data and licence
 
-`python tests/test_rules.py` tries the rules on charts drawn by hand, `python tests/test_numbers.py` counts the published numbers again.
+`python tests/test_rules.py` tries the rules on charts drawn by hand, `python tests/test_killzones.py` does the same with the killzones and their clocks, `python tests/test_numbers.py` counts the published numbers again.
 
 Rates: Board of Governors of the Federal Reserve System, [Foreign Exchange Rates, H.10](https://www.federalreserve.gov/releases/h10/), and European Central Bank, euro reference rates, both up to 18 December 2026 and stored in [`data/`](data). All counts are our own calculations; neither bank has checked them. Code: [MIT](LICENSE). This project isn't affiliated with TradingView or MetaQuotes, and nothing here is trading advice.
 
