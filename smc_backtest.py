@@ -797,7 +797,9 @@ def bank_groups(rates):
 
 DAY_OR_MONTH = re.compile(r'(\d{1,2})[./-](\d{1,2})[./-](\d{4})(.*)', re.S)
 THOUSANDS = re.compile(r'\d{1,3}(,\d{3})+(\.\d+)?$')
-NAMES = {'price': 'close', 'close/last': 'close', 'zuletzt': 'close', 'eröffn.': 'open', 'hoch': 'high', 'tief': 'low', 'datum': 'date'}  # investing.com, Nasdaq
+NAMES = {'price': 'close', 'close/last': 'close', 'zuletzt': 'close', 'eröffn.': 'open', 'hoch': 'high', 'tief': 'low', 'datum': 'date',  # investing.com, Nasdaq
+         '开盘': 'open', '开盘价': 'open', '最高': 'high', '最高价': 'high', '最低': 'low', '最低价': 'low', '收盘': 'close', '收盘价': 'close',
+         '日期': 'date', '时间': 'time', '交易日期': 'date'}  # AkShare and other Chinese sources
 
 
 def read_time(text, day_first=True):
@@ -825,7 +827,11 @@ def read_candles(path):
     """[(time, open, high, low, close)], oldest first, and the number of rows that make no candle"""
     with open(path, 'rb') as file:
         raw = file.read()
-    text = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig', 'replace')
+    try:
+        text = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig')
+    except UnicodeDecodeError:
+        text = raw.decode('gb18030', 'replace')  # Excel in China
+        text = text if '收盘' in text[:500] else raw.decode('cp1252', 'replace')
     lines = [line for line in text.splitlines() if line.strip()]
     if not lines:
         sys.exit('%s is empty.' % path)

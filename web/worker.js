@@ -5,10 +5,10 @@ self.onmessage = async ({ data: { id, type, arg, files, script, glue, places } }
   try {
     if (type === 'start') {
       let problem;
-      for (const place of places) {
+      for (const { url, library } of places) {
         try {
-          const { loadPyodide } = await import(place + 'pyodide.mjs');
-          python = await loadPyodide({ indexURL: place });
+          const { loadPyodide } = await import(url + 'pyodide.mjs');
+          python = await loadPyodide(library ? { indexURL: url, stdLibURL: library } : { indexURL: url });
           break;
         } catch (e) {
           problem = e;

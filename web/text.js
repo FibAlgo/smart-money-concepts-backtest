@@ -3,11 +3,29 @@
 const TEXT = {
   en: {
     rule: 'Rule', cases: 'Cases', yours: 'Your chart', real: 'Real', luck: 'Pure luck', to: '–',
-    verdict: { inside: 'like luck', ABOVE: 'more than luck', BELOW: 'less than luck', 'too few cases': 'too few' },
-    keyYours: 'Blue dot: your chart', keyReal: 'Blue dot: real rates', keyLuck: 'Grey bar: where 95 of 100 made-up markets land', keyOrange: 'Orange dot: outside its bar',
-    howYours: 'The made-up markets have your candles at their real size, but a coin toss decides whether each one goes up or down. Compare each dot with its own bar, not with 50%. These are not win rates: stops and targets aren\'t counted.',
+    verdict: { inside: 'like luck', ABOVE: 'above its bar', BELOW: 'below its bar', 'too few cases': 'too few' },
+    keyYours: 'Blue dot: your chart', keyReal: 'Blue dot: real rates', keyLuck: 'Grey bar: where 95% of the made-up markets land', keyOrange: 'Orange dot: outside its bar, which luck alone does in about 1 of 20 rows',
+    howYours: 'The percentage says how often the setup came true. It is not a win rate: stops and targets aren\'t counted. The made-up markets have your candles at their real size, but a coin toss decides whether each one goes up or down. Compare each dot with its own bar, not with 50%.',
     howReal: 'The made-up markets have the same moves at their real size, but a coin toss decides which go up and which go down. Compare each dot with its own bar, not with 50%.',
-    orange: 'Orange: outside its grey bar. Luck alone does that about once in 20 rows.',
+    share: { // the saved picture. A phone shows it 360 pixels wide, so every word here is short
+      chart: (name, size, unit) => name + ', ' + size + ' ' + unit + (size === '1' ? '' : 's'), candles: (n) => n + ' candles',
+      months: (from, until) => {
+        const names = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+        const [[y, m], [y2, m2]] = [from, until].map((day) => [day.slice(0, 4), names[day.slice(5, 7) - 1]]);
+        return y !== y2 ? m + ' ' + y + '–' + m2 + ' ' + y2 : (m === m2 ? m : m + '–' + m2) + ' ' + y;
+      },
+      made: 'MADE-UP CHART', random: 'random candles, no real market',
+      of: (n) => ' of ' + n, lines: () => ['ICT rules above', 'luck’s range'], nothing: ['Too few cases', 'to say anything'],
+      scale: ['below', 'luck', 'above'], heads: ['came true', 'by luck'], few: 'too few cases',
+      wins: 'Not win rates: compare with luck, not with 50%.', inside: 'A small edge can still hide inside that range.',
+      outside: (p, k) => (p ? 'On ' + p + ' of 100 random charts, ' + (k === 1 ? 'a dot lands' : k + ' or more dots land') + ' outside too.' : 'Fewer than 1 in 100 random charts do this.'),
+      madeNote: 'Random candles: any dot outside is pure luck.', invite: 'Test your own chart, free, in your browser:',
+      rules: {
+        'order block|all': 'Order block', 'fvg|filled': 'FVG gets filled', 'fvg|holds': 'FVG holds', 'sweep|4': 'Liquidity sweep', 'breaker|breaker': 'Breaker block',
+        'breaker|mitigation': 'Mitigation block', 'ote|62%': 'OTE 62%', 'smt|10': 'SMT divergence', 'strong weak|first': 'Weak high/low', 'turtle|1': 'Turtle Soup',
+        'killzone|London': 'London killzone', 'killzone|New York': 'NY killzone',
+      },
+    },
     dropTouch: 'Choose your CSV file',
     python: 'Starting Python in your browser. The first time that is a download of about 6 MB…',
     reading: 'Reading your file…', counting: 'Counting your chart…',
@@ -23,7 +41,7 @@ const TEXT = {
     few: 'Rules with fewer than 30 cases can\'t say anything yet. A longer file helps.',
     made: 'This example comes from a random number generator, so there is nothing to find in it. If a dot lies outside its bar here, that is luck too.',
     full: 'The grey bars come from 1,000 made-up markets.',
-    lookOk: 'No look into the future: as a test, shortened copies of your chart were counted too, and every result that was known by then stayed the same.',
+    lookOk: 'No look into the future: the page also cut your chart off at five earlier points and counted again, and no result that was known by then changed.',
     lookBad: 'Careful, a rule looks into the future: {k} of {n} cases changed when later candles were cut off. Don\'t trust these numbers.',
     trend: { rose: 'Price rose {p}% in that time. That helps bullish setups and hurts bearish ones, and the made-up markets have no such trend. Compare the two under each rule. A strong trend also leaves more fair value gaps open, so fewer are filled than on luck.',
              fell: 'Price fell {p}% in that time. That helps bearish setups and hurts bullish ones, and the made-up markets have no such trend. Compare the two under each rule. A strong trend also leaves more fair value gaps open, so fewer are filled than on luck.' },
@@ -71,7 +89,7 @@ const TEXT = {
       'killzone|London': 'Counted are the days on which London passed only the high or only the low of the Asian range. The percentage is how often its last candle closed back inside.',
       'killzone|New York': 'Counted are the days on which New York passed only the high or only the low of the London range. The percentage is how often its last candle closed back inside.',
     },
-    mirror: 'Bearish setups are included, in mirror image.',
+    mirror: 'Most rules are described for the bullish or the bearish side only. The other side is the same upside down, and it is counted too.',
   },
   zh: {
     by: '开源，FibAlgo 出品',
@@ -85,7 +103,8 @@ const TEXT = {
               'TradingView（Plus 或更高套餐）：图表上方工具栏的下拉菜单 →“导出图表数据…”。图上显示多少就导出多少，想要更多就先把图表往左拖。',
               'Dukascopy（免费）：历史数据导出（Historical Data Export）页面下载的 CSV 可以直接用，有黄金和外汇。',
               '币安（免费）：data.binance.vision 上公开的历史 K 线文件，解压后可以直接用。',
-              '其他来源：包含时间、开、高、低、收的 CSV，表头用英文。'],
+              'A 股：用 AkShare、Tushare 或 BaoStock 取到的日线存成 CSV 就能用，中文表头也可以。',
+              '其他来源：包含时间、开、高、低、收的 CSV。'],
     save: '保存为图片', copy: '复制结果', second: '再加一个品种，测 SMT 背离', all: '全部数字（Python 脚本的原始输出，英文）',
     fedTitle: '同样的规则，用美联储 1974 年以来公布的汇率统计',
     fedLimit: '这不等于证明规则没用。美联储每天只公布一个汇率，看不到真正的影线，也没有日内 K 线和黄金。用你自己的图表测，更有意义。',
@@ -95,15 +114,33 @@ const TEXT = {
           '不用未来数据。网页会在五个位置把图表截断，重新统计。如果有结果因为后面的 K 线而改变，会直接告诉你。',
           '方向对不等于赚钱。点差、手续费和滑点都没有算进去。'],
     rules: '每条规则的细节和代码',
+    ta1: '想测 RSI、MACD 或 K 线形态？', ta2: '这个页面可以直接用同一个文件，还能测你自己的规则。',
     free1: '订单块、FVG、流动性、SMT 背离、Killzone：', free2: '35 个免费的 TradingView 指标', free3: '，注册免费的 FibAlgo 账号就能打开。',
     next1: '想在图上直接看到它们？订单块、FVG、流动性、SMT 背离和 Killzone 都在这', next2: '里，注册免费的 FibAlgo 账号就能打开。',
     legal: '不构成投资建议。与 TradingView、MetaQuotes、币安没有关联。汇率来自美联储 H.10，由 FibAlgo 统计。',
     rule: '规则', cases: '次数', yours: '你的图表', real: '真实行情', luck: '随机范围', to: '–',
     verdict: { inside: '在范围内', ABOVE: '高于范围', BELOW: '低于范围', 'too few cases': '次数太少' },
-    keyYours: '蓝点：你的图表', keyReal: '蓝点：真实行情', keyLuck: '灰条：100 组随机行情里有 95 组落在这里', keyOrange: '橙点：超出灰条',
-    howYours: '随机行情照搬你图表上每根 K 线的幅度，涨还是跌由抛硬币决定。蓝点要和同一行的灰条比，不要和 50% 比。这些数字不是胜率，没有计算止损和止盈。',
+    keyYours: '蓝点：你的图表', keyReal: '蓝点：真实行情', keyLuck: '灰条：95% 的随机行情落在这里', keyOrange: '橙点：超出灰条（单凭运气，大约 20 行里也会有 1 行）',
+    howYours: '随机行情照搬你图表上每根 K 线的幅度，涨还是跌由抛硬币决定。蓝点要和同一行的灰条比，不要和 50% 比。这些数字不是交易胜率：没有算止损和止盈。',
     howReal: '随机行情照搬每一步的真实幅度，涨还是跌由抛硬币决定。蓝点要和同一行的灰条比，不要和 50% 比。',
-    orange: '橙点：超出灰条。单凭运气，大约每 20 行也会有 1 行这样。',
+    share: {
+      chart: (name, size, unit) => name + '，' + (size === '1' && !/hour|minute/.test(unit) ? '' : size + ' ') + TEXT.zh.units[unit], candles: (n) => n + ' 根 K 线',
+      months: (from, until) => {
+        const [[y, m], [y2, m2]] = [from, until].map((day) => day.split('-').map(Number));
+        return y + '年' + m + (y !== y2 ? '月–' + y2 + '年' + m2 : m === m2 ? '' : '–' + m2) + '月';
+      },
+      made: '随机生成的图表', random: '不是真实行情',
+      of: () => ' 条', lines: (n) => [n + ' 条 ICT 规则', '高于随机的：'], after: true, nothing: ['次数太少', '看不出什么'],
+      scale: ['偏低', '随机', '偏高'], heads: ['实际比例', '随机范围'], few: '次数太少',
+      wins: '这不是胜率：要和随机范围比，不要和 50% 比。', inside: '优势太小的话，这里看不出来。',
+      outside: (p, k) => (p ? '纯靠运气，100 次里也有 ' + p + ' 次会有' + (k === 1 ? '' : '至少 ' + k + ' 个') + '圆点超出范围。' : '纯靠运气，100 次里不到 1 次会这样。'),
+      madeNote: '随机 K 线没有规律，圆点超出范围也只是运气。', invite: '用你自己的图表测，免费，文件不会上传：',
+      rules: {
+        'order block|all': '订单块', 'fvg|filled': 'FVG 回补', 'fvg|holds': 'FVG 不破', 'sweep|4': '流动性扫荡', 'breaker|breaker': '突破块 Breaker',
+        'breaker|mitigation': '缓解块 Mitigation', 'ote|62%': 'OTE 62%', 'smt|10': 'SMT 背离', 'strong weak|first': '弱高点/弱低点', 'turtle|1': '海龟汤',
+        'killzone|London': '伦敦 Killzone', 'killzone|New York': '纽约 Killzone',
+      },
+    },
     python: '正在浏览器里启动 Python，第一次需要下载约 6 MB…', reading: '正在读取文件…', counting: '正在统计你的图表…',
     progress: '已完成 {done} / {goal} 组随机行情', seconds: '，大约还要 {n} 秒', minutes: '，大约还要 {n} 分钟', working: '统计中…',
     headline: (n, more, less) => (more ? '在这张图表上，' + n + ' 条规则里有 ' + more + ' 条高于随机范围' + (less ? '，' + less + ' 条低于随机范围' : '')
@@ -113,7 +150,7 @@ const TEXT = {
     outside: (p, k, less) => '这也可能只是运气：' + p + '% 的随机行情里，同样有至少 ' + k + ' 条规则超出范围。先别急着相信，换一段时间或换个品种再测一次。' + (less ? '数字偏低，也不代表反着做能赚钱。' : ''),
     insideNote: '“在范围内”的意思是：这张图表上看不出这条规则有优势。这不等于证明规则没用：微弱的优势可能藏在灰条里。K 线越多，灰条越窄。',
     few: '不到 30 次的规则还看不出什么，文件长一点会更好。',
-    made: '这个示例是随机生成的，本来就没有规律。这里就算有点落在灰条外，也只是运气。',
+    made: '这个示例是随机生成的，本来就没有规律。这里就算有圆点落在灰条外，也只是运气。',
     full: '灰条来自 1,000 组随机行情。',
     lookOk: '没有用到未来数据：另外用截短的图表重新统计过，当时已知的结果完全一致。',
     lookBad: '注意，有规则用到了未来数据：截掉后面的 K 线后，{n} 个信号里有 {k} 个变了。这些数字不可信。',
@@ -161,8 +198,5 @@ const TEXT = {
     pair: 'SMT 背离：两个文件有 {n} 根共同的 K 线，涨跌相关系数 {r}', turned: '，{name} 按反方向计算',
     apart: 'SMT 背离没有统计：两个文件里时间相同的 K 线只有 {n} 根。请导出相同周期、相同时区的 K 线。',
     short: '{name}：能读取的 K 线只有 {n} 根，另有 {bad} 行无法读取。至少需要 300 根。文件里要有时间、开、高、低、收，和 TradingView、MT5 导出的一样。', empty: '文件是空的。',
-    picture: [['Smart money concepts vs a coin flip', '聪明钱概念（SMC / ICT）：和随机行情比'], ['Compare each blue dot with its own grey bar, not with 50%', '蓝点要和同一行的灰条比，不要和 50% 比'],
-              ['Cases', '次数'], ['Real', '你的图表'], ['Pure luck', '随机范围'], ['your chart', '蓝点：你的图表'], ['what pure luck gives, 95 times out of 100', '灰条：100 组随机行情里有 95 组落在这里'],
-              ['Order block: new high before a break', '订单块：先创新高，没有先跌破']],
   },
 };

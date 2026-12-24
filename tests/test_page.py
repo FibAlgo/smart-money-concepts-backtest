@@ -5,6 +5,7 @@
 """
 import os
 import random
+import struct
 import subprocess
 import sys
 import tempfile
@@ -18,7 +19,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXAMPLES = os.path.join(ROOT, 'examples')
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else None
-ALLOWED = {'127.0.0.1', 'cdn.jsdelivr.net'}
+ALLOWED = {'127.0.0.1', 'cdn.jsdelivr.net', 'registry.npmmirror.com'}
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -31,8 +32,8 @@ def command_line(arguments):
     return subprocess.run(run, cwd=EXAMPLES, stdout=subprocess.PIPE, check=True, encoding='utf-8', env=dict(os.environ, PYTHONUTF8='1')).stdout.strip()
 
 
-def open_page(browser, address, width):
-    page = browser.new_page(viewport={'width': width, 'height': 900}, accept_downloads=True)
+def open_page(browser, address, width, **more):
+    page = browser.new_page(viewport={'width': width, 'height': 900}, accept_downloads=True, **more)
     problems, asked = [], []
     page.on('pageerror', lambda e: problems.append(str(e)))
     page.on('console', lambda m: problems.append(m.text) if m.type == 'error' else None)
@@ -90,6 +91,10 @@ with sync_playwright() as p:
             shot(page, '-'.join([language, str(width)] + names + ['1000']))
             with page.expect_download() as picture:
                 page.locator('#save').click()
+            with open(picture.value.path(), 'rb') as file:
+                size = struct.unpack('>II', file.read(24)[16:])
+            assert size[0] == 1600 and size[1] > 1000, 'the picture is %d x %d' % size
+            assert page.evaluate('[TEXT.en, TEXT.zh].every((x) => Object.keys(x.candles).every((key) => x.share.rules[key]))'), 'a rule has no short name for the picture'
             if SHOTS:
                 picture.value.save_as(os.path.join(SHOTS, 'picture-%s.png' % language))
         assert not problems, problems
@@ -126,6 +131,14 @@ with sync_playwright() as p:
     page.set_input_files('#file', os.path.join(EXAMPLES, 'random_mt5.csv'))
     page.wait_for_selector('#out[data-markets]', timeout=300000)
     assert not problems, problems
+    page.close()
+
+    page, problems, asked = open_page(browser, home + '?lang=zh', 1280, timezone_id='Asia/Shanghai')  # Python comes from the mirror, its library from us
+    page.click('#example')
+    page.wait_for_selector('#out[data-markets]', timeout=300000)
+    assert not problems, problems
+    assert {urlsplit(r.url).hostname for r in asked if not r.url.startswith(('blob:', 'data:'))} == {'127.0.0.1', 'registry.npmmirror.com'}, 'the mirror was not enough'
     browser.close()
+    print('In mainland China the page works without jsDelivr')
 print('A file that is too short is refused, and the next one is counted')
 print('Nothing was sent, and only this server and %s were asked' % ', '.join(sorted(ALLOWED - {'127.0.0.1'})))

@@ -2,7 +2,11 @@
 // Reads the file, hands it to Python in the background and shows what comes back. Nothing here counts anything: that is smc_backtest.py.
 const HOME = 'fibalgo.github.io/smart-money-concepts-backtest';
 const PYODIDE = '314.0.8';
-const PLACES = ['https://cdn.jsdelivr.net/npm/pyodide@' + PYODIDE + '/', 'https://registry.npmmirror.com/pyodide/' + PYODIDE + '/files/'];
+const PLACES = [
+  { url: 'https://cdn.jsdelivr.net/npm/pyodide@' + PYODIDE + '/' },
+  // has all of it but Python's standard library, so that one comes from here
+  { url: 'https://registry.npmmirror.com/pyodide/' + PYODIDE + '/files/', library: new URL('web/python_stdlib.zip', document.baseURI).href },
+];
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
 if (/Shanghai|Urumqi|Chongqing|Harbin/.test(zone)) PLACES.reverse(); // the second one is quicker in mainland China
 const FIRST = 200;
@@ -32,6 +36,7 @@ if (zh) {
   for (const id of ['sources', 'how']) $(id).replaceChildren(...T[id].map((text) => el('li', '', text)));
   Object.assign($('other'), { href: '?lang=en', lang: 'en', textContent: 'English' });
   $('rules').href = 'https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#每个概念是怎么统计的';
+  $('ta').href += '?lang=zh';
   for (const x of document.querySelectorAll('.library')) x.href = x.href.replace('.com/library', '.com/zh/library') + '-zh';
 }
 if (touch) document.querySelector('[data-t=drop]').textContent = T.dropTouch;
@@ -151,6 +156,7 @@ function facts(one, notes) {
   const lines = [];
   for (const note of notes) {
     const file = note.match(/^(.*): ([0-9,]+) candles of ([0-9.]+) ([a-z]+?)s?, ([0-9-]+) to ([0-9-]+)(?:, ([0-9]+) unreadable rows left out)?$/);
+    if (file) one.charts.push(file.slice(2, 7)); // the picture names the chart too
     const moved = note.match(/^ *It (rose|fell) ([0-9]+)%/);
     const pair = note.match(/^SMT divergence: ([0-9,]+) shared candles, their moves correlate ([0-9.-]+)(?:, so (.*) is read upside down)?$/);
     const apart = note.match(/^SMT divergence left out: the two files share ([0-9]+)/);
@@ -280,10 +286,10 @@ async function show(one) {
   const notes = [final || !judged ? '' : fill(T.earlyNote, { n: number(n) }), one.example ? T.made : !final || !judged ? '' : more + less ? T.outside(Math.round(r.as_many), more + less, less) : T.insideNote,
                  few && judged ? T.few : ''];
   const box = el('div');
-  box.append(...notes.filter(Boolean).map((text) => el('p', '', text)), legend(all, true), table(r.rows, true, one.trend));
+  box.append(...notes.filter(Boolean).map((text) => el('p', '', text)), legend(all, true), el('p', 'dim', T.mirror), table(r.rows, true, one.trend));
   box.append(killzones(one, r.killzones));
   const [compared, changed] = one.look;
-  box.append(el('p', changed ? 'error' : 'dim', changed ? fill(T.lookBad, { n: number(compared), k: number(changed) }) : T.mirror + ' ' + T.lookOk));
+  box.append(el('p', changed ? 'error' : 'dim', changed ? fill(T.lookBad, { n: number(compared), k: number(changed) }) : T.lookOk));
   if (final) box.append(el('p', 'dim', T.full));
   $('result').replaceChildren(box);
   $('printed').textContent = '$ python smc_backtest.py ' + one.names.join(' ') + ' --details' + (one.clock ? ' --tz ' + one.clock : '') + (n === ALL ? '' : ' --coins ' + n) + '\n' + r.printed;
@@ -328,7 +334,7 @@ function clear() {
 }
 
 async function start(files, example, clock) {
-  const one = { files, example, clock: clock || '', names: files.map((f) => f.name), done: [], queue: [...Array(ALL).keys()], ready: new Set([0]) };
+  const one = { files, example, clock: clock || '', names: files.map((f) => f.name), charts: [], done: [], queue: [...Array(ALL).keys()], ready: new Set([0]) };
   one.gone = () => job !== one;
   job = one;
   clear();
@@ -411,28 +417,26 @@ $('more').onclick = () => {
   go(job, ALL);
 };
 
-function picture() {
-  let svg = job.result.svg.split('github.com/FibAlgo/smart-money-concepts-backtest').join(HOME);
-  if (job.result.rows.some(outside)) { // a picture is often seen without the page around it
-    svg = svg.replace(/<text x='0[.]0' y='([0-9.]+)'[^>]*>fibalgo[^<]*<[/]text>/, (line, y) => line + "<text x='860' y='" + y + "' fill='#ffb259' font-size='12.5' text-anchor='end'>" + T.orange + '</text>');
-  }
-  if (zh) {
-    const names = Object.keys(T.candles).map((key) => [TEXT.en.candles[key], T.candles[key]]);
-    for (const [from, to] of [...T.picture, ...names]) svg = svg.split('>' + from + '<').join('>' + to + '<');
-  }
-  return svg;
+/** What the saved picture says. It is often seen without the page around it. web/picture.js draws it. */
+function picture(one) {
+  const words = T.share;
+  const rows = one.result.rows.concat(one.result.killzones).map((r) => ({ ...r, name: words.rules[r.key] || r.label }));
+  const count = (verdict) => rows.filter((r) => r.verdict === verdict).length;
+  const [more, less, judged] = [count('ABOVE'), count('BELOW'), rows.length - count('too few cases')];
+  const [n, size, unit, from, until] = one.charts[0];
+  return {
+    tag: one.example ? words.made : '',
+    about: one.example ? [words.random] : [words.chart(one.names.map(symbolOf).join(' + '), size, unit), words.candles(n), words.months(from, until)],
+    hit: judged ? String(more) : '?', of: judged ? words.of(judged) : '', found: more > 0, lines: judged ? words.lines(judged) : words.nothing, after: judged > 0 && words.after,
+    scale: words.scale, heads: words.heads, few: words.few, groups: [{ rows }],
+    notes: [words.wins, one.example ? words.madeNote : more + less ? words.outside(Math.round(one.result.as_many), more + less) : words.inside],
+    invite: words.invite, address: HOME,
+  };
 }
-$('save').onclick = async () => {
+$('save').onclick = () => {
   const name = $('save').textContent;
   $('save').textContent = T.saving;
-  const image = new Image();
-  image.src = URL.createObjectURL(new Blob([picture()], { type: 'image/svg+xml' }));
-  await image.decode();
-  const canvas = el('canvas');
-  canvas.width = image.naturalWidth * 2;
-  canvas.height = image.naturalHeight * 2;
-  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-  canvas.toBlob((blob) => {
+  drawPicture(picture(job)).toBlob((blob) => {
     const link = el('a');
     link.href = URL.createObjectURL(blob);
     link.download = 'smc-vs-luck-' + bare(job.names[0]) + '.png';

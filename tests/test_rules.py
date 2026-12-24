@@ -351,7 +351,9 @@ with tempfile.TemporaryDirectory() as folder:
             ('"Date","Price","Open","High","Low","Vol.","Change %"', '%d/%m/%Y', english, '"{t}","{c}","{o}","{h}","{l}","","0.1%"'),
             ('"Datum","Zuletzt","Er\u00f6ffn.","Hoch","Tief","Vol.","+/- %"', '%d.%m.%Y', german, '"{t}","{c}","{o}","{h}","{l}","","0,1%"'),
             ('Datum;Zuletzt;Er\u00f6ffn.;Hoch;Tief;Vol.;+/- %', '%d.%m.%Y', german, '{t};{c};{o};{h};{l};;0,1%'),
-            ('Date,Close/Last,Volume,Open,High,Low', '%m/%d/%Y', lambda x: '$%.2f' % x, '{t},{c},100,{o},{h},{l}')):
+            ('Date,Close/Last,Volume,Open,High,Low', '%m/%d/%Y', lambda x: '$%.2f' % x, '{t},{c},100,{o},{h},{l}'),
+            ('日期,股票代码,开盘,收盘,最高,最低,成交量', '%Y-%m-%d', lambda x: '%.2f' % x, '{t},000001,{o},{c},{h},{l},100'),
+            ('ts_code,trade_date,open,high,low,close,pre_close', '%Y%m%d', lambda x: '%.2f' % x, '000001.SZ,{t},{o},{h},{l},{c},1')):
         with open(path, 'w', encoding='utf-8-sig') as file:
             file.write(head + '\n' + '\n'.join(row.format(t=t.strftime(form), **dict(zip('ohlc', map(write, c)))) for t, c in reversed(list(zip(days, gold)))))
         got, bad = smc.read_candles(path)
@@ -368,5 +370,5 @@ with tempfile.TemporaryDirectory() as folder:
             file.write('time,open,high,low,close\n' + '\n'.join('%d,%s' % ((start + timedelta(days=i)).timestamp(), ','.join(map(str, c))) for i, c in enumerate(candles)))
     charts, pairs, notes = smc.own_charts(names)
     assert charts[0].times == charts[1].times and len(pairs) == 1 and pairs[0][0].times[0].date().isoformat() == '2024-01-02', notes
-print('Files: %s and daily files of MetaTrader 5, investing.com and Nasdaq are read alike' % ', '.join(FILES))
+print('Files: %s and daily files of MetaTrader 5, investing.com, Nasdaq, AkShare and Tushare are read alike' % ', '.join(FILES))
 print('All checks passed')
