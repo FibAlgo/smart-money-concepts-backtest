@@ -3,6 +3,7 @@ import os
 import random
 import sys
 import tempfile
+from collections import Counter
 from xml.etree import ElementTree
 from datetime import datetime, timedelta, timezone
 from math import exp
@@ -200,8 +201,8 @@ def sides(c, only):
 
 for seed in range(4):
     candles = random_candles(1500, seed)
-    for only, turn in ((False, lambda x: 1e4 / x), (True, lambda x: 250 - x)):  # OTE measures in plain prices, everything else in percent
-        down = [(turn(o), turn(l), turn(h), turn(c)) for o, h, l, c in candles]
+    down = [(250 - o, 250 - l, 250 - h, 250 - c) for o, h, l, c in candles]
+    for only in (False, True):
         assert sides(chart(candles), only) == sorted(((row, not up, start, right) for row, up, start, right in sides(chart(down), only)), key=str)
 print('Rising and falling markets are treated alike')
 
@@ -213,6 +214,15 @@ same, back = c.coin([1.0] * 799), c.coin([-1.0] * 799)
 assert max(abs(a - b) for x, y in zip(same, c.path) for a, b in zip(x, y)) < 1e-9
 assert all(h >= max(o, e) - 1e-12 and l <= min(o, e) + 1e-12 for o, h, l, e in zip(*back))
 assert all(abs((h - l) - (h2 - l2)) < 1e-9 for h, l, h2, l2 in zip(c.path[1], c.path[2], back[1], back[2]))
+touched = 0
+for seed in range(4):  # few price steps per candle: many highs are exactly equal, and must still be so after the coin has turned everything around
+    coarse = [tuple(round(2 * x) / 2 for x in candle) for candle in random_candles(1500, seed)]
+    c = chart([(coarse[0][3],) * 4] + coarse[1:])  # the coin never turns the first candle, so it is a flat one here
+    touched += sum(a == b for a, b in zip(c.path[1], c.path[1][1:]))
+    turned = smc.follow(c, c.coin([-1.0] * 1499))
+    assert Counter((row, not up, start, right) for row, up, start, right in turned if row[0] != 'strong weak') == Counter(
+        case for case in smc.follow(c, c.path) if case[0][0] != 'strong weak'), seed
+assert touched > 300, touched
 d = daily(600, 5)
 assert all(abs(a - d.path[3][0] + b) < 1e-9 for a, b in zip(d.path[3], d.coin([-1.0] * (len(d.times) - 1))[3]))
 

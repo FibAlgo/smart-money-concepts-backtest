@@ -43,8 +43,8 @@ python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv
 
 ```
                                     cases    real  coin-flip range                bullish bearish
-Liquidity sweep reverses              176   42.0%   41.9% to 57.4%  inside          45.5%   39.4%
-SMT divergence reverses                68   44.5%   41.1% to 58.8%  inside          55.0%   33.3%
+Liquidity sweep reverses              176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
+SMT divergence reverses                68   44.5%   41.1% to 58.9%  inside          55.0%   33.3%
 ```
 
 从左到右是：次数、真实比例、纯靠运气的范围、结论。
@@ -52,7 +52,7 @@ SMT divergence reverses                68   44.5%   41.1% to 58.8%  inside      
 | 结论 | 意思 |
 |---|---|
 | `inside` | 在纯靠运气的范围里，分不清是不是运气 |
-| `ABOVE` / `BELOW` | 高于 / 低于这个范围。单凭运气，大约每 20 行也会有 1 行这样，换一段时间或换个品种再测一次 |
+| `ABOVE` / `BELOW` | 高于 / 低于这个范围。单凭运气，大约每 20 行也会有 1 行这样，换一段时间或换个品种再测一次。上面示例里的 `BELOW` 就只是运气，因为数据是随机生成的 |
 | `too few cases` | 不到 30 次，看不出什么 |
 
 最后两列是看涨（bullish）和看跌（bearish）形态各自的比例。如果这段行情一路上涨或下跌，顺势的那一列会显得特别好，那是趋势的功劳，不是形态的。

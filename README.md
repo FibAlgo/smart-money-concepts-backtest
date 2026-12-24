@@ -36,18 +36,18 @@ You can try it with the two files in [`examples/`](examples). They are made up b
 $ python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv
 
                                     cases    real  coin-flip range                bullish bearish
-Order block holds                     862   36.5%   33.4% to 39.3%  inside          34.5%   38.6%
-Liquidity sweep reverses              176   42.0%   41.9% to 57.4%  inside          45.5%   39.4%
-Breaker block turns price away        390   41.8%   32.3% to 42.9%  inside          43.1%   40.4%
-Mitigation block turns price away     280   42.9%   32.3% to 44.4%  inside          45.7%   40.1%
-OTE pullback resumes the move         680   31.6%   29.5% to 36.2%  inside          30.9%   32.4%
-SMT divergence reverses                68   44.5%   41.1% to 58.8%  inside          55.0%   33.3%
-Weak high or low breaks first          70   51.4%   45.8% to 76.6%  inside          64.3%   42.9%
-Turtle Soup reverses                  115   51.3%   41.5% to 58.0%  inside          51.9%   50.8%
+Order block holds                     862   36.5%   33.6% to 39.4%  inside          34.5%   38.6%
+Liquidity sweep reverses              176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
+Breaker block turns price away        390   41.8%   32.2% to 43.2%  inside          43.1%   40.4%
+Mitigation block turns price away     280   42.9%   32.2% to 44.5%  inside          45.7%   40.1%
+OTE pullback resumes the move         680   31.6%   29.5% to 36.3%  inside          30.9%   32.4%
+SMT divergence reverses                68   44.5%   41.1% to 58.9%  inside          55.0%   33.3%
+Weak high or low breaks first          70   51.4%   45.9% to 76.3%  inside          64.3%   42.9%
+Turtle Soup reverses                  115   51.3%   41.5% to 58.1%  inside          51.9%   50.8%
 ```
 
 - **inside:** can't be told apart from chance.
-- **ABOVE, BELOW:** outside the range. Chance alone does that about once in 20 rows, so try another period or market before you believe it.
+- **ABOVE, BELOW:** outside the range. Chance alone does that about once in 20 rows, so try another period or market before you believe it. The BELOW in this example is pure luck: the prices are made up.
 - **too few cases:** fewer than 30.
 - **bullish, bearish:** the coin-flip markets have no trend. If your market mostly went one way, the setups in that direction look better than they are, so trust the total more than these two columns.
 

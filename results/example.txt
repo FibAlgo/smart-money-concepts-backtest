@@ -6,71 +6,71 @@ Look-ahead check: charts cut off at five points and counted again, 28,415 cases 
 1,000 coin-flip markets: the same moves, a coin decides the direction of each.
 
                                                                  cases    real  coin-flip range                bullish bearish
-Order block holds                                                  862   36.5%   33.4% to 39.3%  inside          34.5%   38.6%
-Liquidity sweep reverses                                           176   42.0%   41.9% to 57.4%  inside          45.5%   39.4%
-Breaker block turns price away                                     390   41.8%   32.3% to 42.9%  inside          43.1%   40.4%
-Mitigation block turns price away                                  280   42.9%   32.3% to 44.4%  inside          45.7%   40.1%
-OTE pullback resumes the move                                      680   31.6%   29.5% to 36.2%  inside          30.9%   32.4%
-SMT divergence reverses                                             68   44.5%   41.1% to 58.8%  inside          55.0%   33.3%
-Weak high or low breaks first                                       70   51.4%   45.8% to 76.6%  inside          64.3%   42.9%
-Turtle Soup reverses                                               115   51.3%   41.5% to 58.0%  inside          51.9%   50.8%
+Order block holds                                                  862   36.5%   33.6% to 39.4%  inside          34.5%   38.6%
+Liquidity sweep reverses                                           176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
+Breaker block turns price away                                     390   41.8%   32.2% to 43.2%  inside          43.1%   40.4%
+Mitigation block turns price away                                  280   42.9%   32.2% to 44.5%  inside          45.7%   40.1%
+OTE pullback resumes the move                                      680   31.6%   29.5% to 36.3%  inside          30.9%   32.4%
+SMT divergence reverses                                             68   44.5%   41.1% to 58.9%  inside          55.0%   33.3%
+Weak high or low breaks first                                       70   51.4%   45.9% to 76.3%  inside          64.3%   42.9%
+Turtle Soup reverses                                               115   51.3%   41.5% to 58.1%  inside          51.9%   50.8%
 
 Order block: price comes back to it, then makes a new high (low) before it goes through the block
-  price came back to the block within 52 candles                   998   86.9%   85.5% to 89.9%  inside          86.7%   87.0%
-  the block held                                                   862   36.5%   33.4% to 39.3%  inside          34.5%   38.6%
-    the move had passed the last swing high                        432   27.8%   25.3% to 33.9%  inside          27.1%   28.5%
-    it had not                                                     430   45.3%   39.2% to 47.6%  inside          41.9%   48.8%
-    difference, points                                                  -17.6%  -20.6% to -7.7%  inside              -       -
-  body of the candle only                                          801   24.6%   21.5% to 27.3%  inside          23.6%   25.6%
-  swings with 3 candles on each side                               646   33.3%   31.4% to 38.2%  inside          31.2%   35.3%
-  half the time limit                                              815   38.3%   34.6% to 40.7%  inside          36.0%   40.6%
+  price came back to the block within 52 candles                   998   86.9%   85.5% to 90.0%  inside          86.7%   87.0%
+  the block held                                                   862   36.5%   33.6% to 39.4%  inside          34.5%   38.6%
+    the move had passed the last swing high                        432   27.8%   25.4% to 34.0%  inside          27.1%   28.5%
+    it had not                                                     430   45.3%   39.3% to 47.7%  inside          41.9%   48.8%
+    difference, points                                                  -17.6%  -20.2% to -7.5%  inside              -       -
+  body of the candle only                                          801   24.6%   21.8% to 27.4%  inside          23.6%   25.6%
+  swings with 3 candles on each side                               646   33.3%   31.5% to 38.3%  inside          31.2%   35.3%
+  half the time limit                                              815   38.3%   34.7% to 40.8%  inside          36.0%   40.6%
 
 Liquidity sweep: price passes a swing high (low) and closes back
-  first passes that closed back = sweeps                           553   31.8%   32.5% to 40.4%  BELOW           30.2%   33.2%
-  on the reversal side 1 candle later                              176   44.3%   42.6% to 57.0%  inside          48.1%   41.4%
-  on the reversal side 2 candles later                             176   46.6%   42.3% to 57.1%  inside          48.1%   45.5%
-  on the reversal side 4 candles later                             176   42.0%   41.9% to 57.4%  inside          45.5%   39.4%
-  on the reversal side 8 candles later                             176   45.5%   41.7% to 57.0%  inside          44.2%   46.5%
-  on the reversal side 12 candles later                            176   40.9%   42.0% to 57.6%  BELOW           37.7%   43.4%
-  the level was closed through within 4 candles                    176   58.5%   50.8% to 65.1%  inside          57.1%   59.6%
-  the level was closed through within 12 candles                   176   76.7%   66.0% to 79.1%  inside          77.9%   75.8%
-  target reached before the stop, 1 to 1                           159   41.5%   42.3% to 57.6%  BELOW           37.9%   44.1%
-  target reached before the stop, 2 to 1                           166   32.5%   29.2% to 43.5%  inside          24.7%   38.7%
-  closed past the level instead: further out 4 candles later       377   54.6%   43.5% to 56.5%  inside          55.6%   53.8%
+  first passes that closed back = sweeps                           553   31.8%   32.3% to 40.1%  BELOW           30.2%   33.2%
+  on the reversal side 1 candle later                              176   44.3%   42.6% to 56.9%  inside          48.1%   41.4%
+  on the reversal side 2 candles later                             176   46.6%   42.2% to 57.3%  inside          48.1%   45.5%
+  on the reversal side 4 candles later                             176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
+  on the reversal side 8 candles later                             176   45.5%   41.2% to 57.3%  inside          44.2%   46.5%
+  on the reversal side 12 candles later                            176   40.9%   42.1% to 58.0%  BELOW           37.7%   43.4%
+  the level was closed through within 4 candles                    176   58.5%   51.0% to 65.4%  inside          57.1%   59.6%
+  the level was closed through within 12 candles                   176   76.7%   66.1% to 79.2%  inside          77.9%   75.8%
+  target reached before the stop, 1 to 1                           159   41.5%   42.5% to 57.6%  BELOW           37.9%   44.1%
+  target reached before the stop, 2 to 1                           166   32.5%   28.7% to 43.6%  inside          24.7%   38.7%
+  closed past the level instead: further out 4 candles later       377   54.6%   43.3% to 56.5%  inside          55.6%   53.8%
 
 Breaker and mitigation block: a failed order block, price comes back to it and turns away
-  price came back to the failed block within 52 candles            746   90.3%   87.9% to 93.9%  inside          90.9%   89.8%
-  turned away                                                      670   42.2%   33.8% to 42.1%  ABOVE           44.2%   40.3%
-    breaker block                                                  390   41.8%   32.3% to 42.9%  inside          43.1%   40.4%
-    mitigation block                                               280   42.9%   32.3% to 44.4%  inside          45.7%   40.1%
-    difference, points                                                   -1.1%   -8.4% to  6.9%  inside              -       -
+  price came back to the failed block within 52 candles            746   90.3%   88.0% to 93.8%  inside          90.9%   89.8%
+  turned away                                                      670   42.2%   33.9% to 42.3%  inside          44.2%   40.3%
+    breaker block                                                  390   41.8%   32.2% to 43.2%  inside          43.1%   40.4%
+    mitigation block                                               280   42.9%   32.2% to 44.5%  inside          45.7%   40.1%
+    difference, points                                                   -1.1%   -8.5% to  6.9%  inside              -       -
 
 Optimal trade entry: a pullback into the leg, then a new high (low) before the leg is lost
-  pullback to 62%                                                  680   31.6%   29.5% to 36.2%  inside          30.9%   32.4%
-  pullback to 70.5%                                                641   24.8%   22.3% to 28.7%  inside          25.2%   24.4%
-  pullback to 79%                                                  603   17.2%   15.3% to 21.2%  inside          17.7%   16.8%
+  pullback to 62%                                                  680   31.6%   29.5% to 36.3%  inside          30.9%   32.4%
+  pullback to 70.5%                                                641   24.8%   22.2% to 28.7%  inside          25.2%   24.4%
+  pullback to 79%                                                  603   17.2%   15.2% to 21.2%  inside          17.7%   16.8%
   pullback to 62% that turned before 79%                           680   17.2%   15.2% to 20.7%  inside          16.0%   18.5%
 
 SMT divergence: one market makes a new swing high (low), the other does not
-  new highs and lows that the other market did not make            296   23.0%   22.2% to 32.1%  inside          24.1%   21.9%
-  on the reversal side 1 candle later                               68   37.5%   41.5% to 60.1%  BELOW           38.6%   36.4%
-  on the reversal side 5 candles later                              68   44.9%   41.1% to 59.0%  inside          51.4%   37.9%
-  on the reversal side 10 candles later                             68   44.5%   41.1% to 58.8%  inside          55.0%   33.3%
-  on the reversal side 20 candles later                             68   49.3%   41.4% to 58.4%  inside          55.7%   42.4%
-  on the reversal side 40 candles later                             68   54.4%   41.7% to 57.8%  inside          60.0%   48.5%
-  both markets made it: reversal side 10 candles later             225   49.2%   42.8% to 56.9%  inside          45.2%   53.0%
-  the other market made it after all within 20 candles              68   44.1%   25.0% to 44.8%  inside          37.1%   51.5%
-  counted from the high itself, 10 candles later (hindsight)        68   77.9%   76.2% to 89.1%  inside          80.0%   75.8%
+  new highs and lows that the other market did not make            296   23.0%   22.1% to 32.2%  inside          24.1%   21.9%
+  on the reversal side 1 candle later                               68   37.5%   41.0% to 60.0%  BELOW           38.6%   36.4%
+  on the reversal side 5 candles later                              68   44.9%   40.9% to 59.4%  inside          51.4%   37.9%
+  on the reversal side 10 candles later                             68   44.5%   41.1% to 58.9%  inside          55.0%   33.3%
+  on the reversal side 20 candles later                             68   49.3%   41.7% to 58.4%  inside          55.7%   42.4%
+  on the reversal side 40 candles later                             68   54.4%   41.6% to 58.0%  inside          60.0%   48.5%
+  both markets made it: reversal side 10 candles later             225   49.2%   42.7% to 56.9%  inside          45.2%   53.0%
+  the other market made it after all within 20 candles              68   44.1%   25.3% to 44.9%  inside          37.1%   51.5%
+  counted from the high itself, 10 candles later (hindsight)        68   77.9%   76.5% to 89.1%  inside          80.0%   75.8%
 
 Strong and weak highs and lows: price passes the weak line first
-  all cases                                                         70   51.4%   45.8% to 76.6%  inside          64.3%   42.9%
-    price stood near the strong line                                18   16.7%    5.5% to 50.0%  too few cases   33.3%    0.0%
-    about halfway                                                   14   42.9%   20.0% to 78.6%  too few cases   83.3%   12.5%
-    near the weak line                                              38   71.1%   64.4% to 93.3%  inside          76.9%   68.0%
+  all cases                                                         70   51.4%   45.9% to 76.3%  inside          64.3%   42.9%
+    price stood near the strong line                                18   16.7%    5.3% to 53.0%  too few cases   33.3%    0.0%
+    about halfway                                                   14   42.9%   21.4% to 77.8%  too few cases   83.3%   12.5%
+    near the weak line                                              38   71.1%   63.9% to 93.0%  inside          76.9%   68.0%
 
 Turtle Soup: a new 20-candle high (low) fails
-  same candle, on the reversal side 1 candle later                 115   51.3%   41.5% to 58.0%  inside          51.9%   50.8%
-  same candle, on the reversal side 4 candles later                116   43.1%   41.5% to 58.5%  inside          38.2%   47.5%
+  same candle, on the reversal side 1 candle later                 115   51.3%   41.5% to 58.1%  inside          51.9%   50.8%
+  same candle, on the reversal side 4 candles later                116   43.1%   41.7% to 58.4%  inside          38.2%   47.5%
 
 inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
 in 32% of the coin-flip markets at least one of these 8 rows was outside. Only compare a number with the range in its own row.

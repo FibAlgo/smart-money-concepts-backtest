@@ -14,7 +14,8 @@ A coin-flip market has the same moves as the real one, each as large as it was a
 direction. If the real result lies inside the range of 95 percent of those markets, it can't be told apart from chance.
 
 Every rule below is written once, for one direction. The other direction is the same chart turned upside down.
-Prices are logarithms, so that a move up and the same move down have the same size.
+The rates of the central banks are logarithms, so that a move up and the same move down have the same size. Your own candles are
+whole numbers of the smallest price step in the file: prices that only touch a level still only touch it after a coin flip.
 """
 import argparse
 import csv
@@ -352,7 +353,8 @@ class Chart:
             weeks = [w for w in weeks.values() if len(w) >= 3]
             self.first, self.after = [w[0] for w in weeks], [w[-1] + 1 for w in weeks]
         else:
-            o, h, l, c = self.path = tuple([log(x) for x in side] for side in prices)
+            digits = next((d for d in range(10) if all(round(x, d) == x for side in prices for x in side)), 10)
+            o, h, l, c = self.path = tuple([round(x * 10 ** digits) for x in side] for side in prices)
             self.shape = [(o1 - q, h1 - q, l1 - q, c1 - q) for o1, h1, l1, c1, q in zip(o[1:], h[1:], l[1:], c[1:], c)]
             n = len(c)
             self.clock, self.wait, self.first, self.after = range(n), 52, range(n), range(1, n + 1)
@@ -415,7 +417,7 @@ def follow(chart, path, details=False):
                 for name, settings in (('body', {'body': True}), ('swings of 3', {'k': 3}), ('half the time', {'wait': chart.wait // 2})):
                     rule('order block', [(name, s, r) for row, s, r in order_block(chart, v, **settings) if row == 'all'], up)
     if not wanted or 'block' in wanted:
-        plain = tuple([list(map(exp, path[3]))] * 4) if chart.flat else tuple(list(map(exp, side)) for side in path)
+        plain = tuple([list(map(exp, path[3]))] * 4) if chart.flat else path
         for up, v in zip((True, False), chart.views(plain)):
             rule('ote', ote(chart, v), up)
         out.extend((('strong weak', name), up, start, right) for name, up, start, right in strong_weak(chart, path))
@@ -682,7 +684,7 @@ def own_charts(paths):
         drift = (c[-1] - c[0]) / sqrt(sum(x[3] ** 2 for x in charts[-1].shape))
         if abs(drift) > 1.5:
             notes.append('  It %s %.0f%% in that time. That helps %s setups and hurts %s ones, and the coin-flip markets have no such trend.\n'
-                         '  Compare the last two columns.' % (('rose', 100 * exp(c[-1] - c[0]) - 100, 'bullish', 'bearish') if drift > 0 else ('fell', 100 - 100 * exp(c[-1] - c[0]), 'bearish', 'bullish')))
+                         '  Compare the last two columns.' % (('rose', 100 * c[-1] / c[0] - 100, 'bullish', 'bearish') if drift > 0 else ('fell', 100 - 100 * c[-1] / c[0], 'bearish', 'bullish')))
     pairs = []
     if len(files) == 1:
         notes.append('SMT divergence needs a second file with a market that usually moves together with this one.')
@@ -696,7 +698,8 @@ def own_charts(paths):
             x, y = ([s[3] for s in chart_of('', candles).shape] for candles in (a, b))
             together = sum(map(mul, x, y)) / sqrt(sum(map(mul, x, x)) * sum(map(mul, y, y)) or 1)
             if together < 0:  # EUR/USD and the dollar index: turn the second one upside down
-                b = [(t, 1 / o, 1 / l, 1 / h, 1 / c) for t, o, h, l, c in b]
+                top = max(x[2] for x in b) + min(x[3] for x in b)
+                b = [(t, top - o, top - l, top - h, top - c) for t, o, h, l, c in b]
             pairs.append((chart_of(one, a), chart_of(other, b)))
             notes.append('SMT divergence: %s shared candles, their moves correlate %.2f%s' % (format(len(shared), ','), together, ', so %s is read upside down' % other if together < 0 else ''))
     return charts, pairs, notes
