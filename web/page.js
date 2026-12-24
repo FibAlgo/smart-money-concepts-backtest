@@ -452,6 +452,7 @@ const LABELS = {
   'Order block holds': 'order block|all', 'Liquidity sweep reverses': 'sweep|4', 'Breaker block turns price away': 'breaker|breaker',
   'Mitigation block turns price away': 'breaker|mitigation', 'OTE pullback resumes the move': 'ote|62%', 'SMT divergence reverses': 'smt|10',
   'Weak high or low breaks first': 'strong weak|first', 'Turtle Soup reverses': 'turtle|1', 'Quarterly Theory: Q3 reverses Q2': 'quarterly|week',
+  'Fair value gap fills': 'fvg|filled', 'Fair value gap holds': 'fvg|holds',
 };
 (async () => {
   const text = await (await load('results/fed.txt')).text();
@@ -462,6 +463,7 @@ const LABELS = {
   }
   const [, from, to] = text.match(/([0-9]{4}-[0-9]{2}-[0-9]{2}) to ([0-9]{4}-[0-9]{2}-[0-9]{2})/);
   if (rows.length < 9) return;
-  $('fedText').textContent = fill(T.fed, { from, to, what: rows.every((r) => r.verdict === 'inside') ? T.fedNone : T.fedSome });
+  const inside = rows.filter((r) => !outside(r)).length;
+  $('fedText').textContent = fill(T.fed, { from, to, what: inside === rows.length ? T.fedNone : fill(T.fedSome, { inside, n: rows.length }) });
   $('fedTable').replaceChildren(legend(rows, false), table(rows, false));
 })().catch((e) => console.error(e)); // the picture stays

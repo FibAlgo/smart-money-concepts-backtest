@@ -13,7 +13,7 @@ const TEXT = {
     reading: 'Reading your file…', counting: 'Counting your chart…',
     progress: '{done} of {goal} made-up markets', seconds: ', about {n} seconds left', minutes: ', about {n} minutes left',
     working: 'Counting…',
-    headline: (n, more, less) => (more ? more + ' of ' + n + ' rules beat luck on this chart' + (less ? ', ' + less + ' came out lower' : '')
+    headline: (n, more, less) => (more ? more + ' of ' + n + ' rules came out above luck on this chart' + (less ? ', ' + less + ' below' : '')
       : 'No rule beat luck on this chart' + (less ? ', and ' + (less === 1 ? 'one' : less) + ' came out lower' : '')) + '.',
     nothing: 'Too few cases to say anything. Try a longer file.',
     outside: (p, k, less) => 'That can be luck as well: in ' + p + '% of the made-up markets, at least ' + (k === 1 ? 'one rule lies' : k + ' rules lie') + ' outside too. '
@@ -35,7 +35,8 @@ const TEXT = {
     offline: 'Python could not be loaded. Check your connection and try again.',
     copyHead: 'ICT / SMC rules on {name}, next to pure luck', copyLuck: 'luck {low} to {high}', copyEnd: 'Test your own chart: ',
     fed: 'Nine dollar rates from the Federal Reserve, one a day, {from} to {to}. {what}',
-    fedNone: 'None of the nine rules can be told apart from luck.', fedSome: '',
+    fedNone: 'None of the nine rules can be told apart from luck.',
+    fedSome: '{inside} of the {n} rows lie inside the range of luck. Fair value gaps were filled a little less often, but not on the European Central Bank\'s rates since 1999 (83.0%, luck 79.8% to 84.8%).',
     kzTitle: 'Killzones', kzHours: 'Asia 20:00 to 00:00, London 02:00 to 05:00, New York 07:00 to 10:00, in New York time.',
     kzOthers: 'At other hours of the day, the same windows give {low} to {high}. Higher than here at {more} of {n} hours.',
     kzCheck: 'Check the clock: in New York time, the weeks in this file start at {starts}. Forex opens on Sunday at 17:00, gold and US futures at 18:00. If that doesn\'t fit your market, the clock is wrong, and so are the killzones.',
@@ -48,11 +49,13 @@ const TEXT = {
       'breaker|breaker': 'Breaker block turns price away', 'breaker|mitigation': 'Mitigation block turns price away',
       'ote|62%': 'OTE: new high after a 62% pullback', 'smt|10': 'SMT: turned 10 candles after confirmation',
       'strong weak|first': 'Weak high breaks before strong low', 'turtle|1': 'Turtle Soup: turned 1 candle later',
+      'fvg|filled': 'Fair value gap: filled within 52 candles', 'fvg|holds': 'Fair value gap: new high before it breaks',
       'killzone|London': 'London sweeps Asia and closes back inside', 'killzone|New York': 'New York sweeps London and closes back inside',
     },
     weeks: {
       'sweep|4': 'Sweep: price turned 4 weeks later', 'smt|10': 'SMT: turned 10 days after confirmation',
       'turtle|1': 'Turtle Soup: turned 1 week later', 'quarterly|week': 'Quarterly Theory: Wednesday turns against Tuesday',
+      'fvg|filled': 'Fair value gap: filled within 52 weeks',
     },
     why: {
       'order block|all': 'Price came back to the block. It made a new high before it fell below the block.',
@@ -63,6 +66,8 @@ const TEXT = {
       'smt|10': 'One market made a higher high, the other didn\'t. Ten candles after the high was confirmed, price was lower.',
       'strong weak|first': 'In an uptrend, price passed the weak high before the strong low.',
       'turtle|1': 'A new 20-candle high closed back below the old one. The next candle closed lower.',
+      'fvg|filled': 'Three candles left a gap. Within 52 candles, price came back through all of it.',
+      'fvg|holds': 'Price came back to the gap. It made a new high before it fell below the gap.',
       'killzone|London': 'London passed only the high or only the low of the Asian range. Its last candle closed back inside.',
       'killzone|New York': 'New York passed only the high or only the low of the London range. Its last candle closed back inside.',
     },
@@ -116,7 +121,8 @@ const TEXT = {
     two: '请选择一个文件；要测 SMT 背离，就选两个。', excel: '这是 Excel 文件。请先另存为 CSV，再重新选择。',
     broken: '出错了，请刷新页面再试一次。如果还不行，可以在电脑上运行 GitHub 上的脚本，结果是一样的。', offline: 'Python 没能加载，请检查网络后再试。',
     copyHead: '{name} 上的 ICT / SMC 规则，和随机行情比', copyLuck: '随机 {low} 到 {high}', copyEnd: '用你自己的图表测：',
-    fed: '美联储公布的九个美元货币对汇率，每天一个，{from} 至 {to}。{what}', fedNone: '九条规则都看不出和随机行情有什么区别。', fedSome: '',
+    fed: '美联储公布的九个美元货币对汇率，每天一个，{from} 至 {to}。{what}', fedNone: '九条规则都看不出和随机行情有什么区别。',
+    fedSome: '{n} 项里有 {inside} 项落在随机范围内。FVG 回补得略少一些，但换成欧洲央行 1999 年以来的汇率，就回到范围内了（83.0%，随机范围 79.8% 到 84.8%）。',
     kzTitle: 'Killzone', kzHours: '亚盘 20:00 至 00:00，伦敦 02:00 至 05:00，纽约 07:00 至 10:00，均为纽约时间。',
     kzOthers: '换到一天里的其他时段，同样的窗口是 {low} 到 {high}，{n} 个时段里有 {more} 个比这里高。',
     kzCheck: '核对一下时间：按纽约时间，这个文件每周从 {starts} 开始。外汇周日 17:00 开盘，黄金和美国期货 18:00。如果和你的品种对不上，说明时区不对，Killzone 的结果也不对。',
@@ -128,9 +134,10 @@ const TEXT = {
     candles: {
       'order block|all': '订单块：先创新高，没有先跌破', 'sweep|4': '流动性扫荡：4 根 K 线后反转', 'breaker|breaker': '突破块（Breaker）：反抽受阻', 'breaker|mitigation': '缓解块（Mitigation）：反抽受阻',
       'ote|62%': 'OTE：回撤 62% 后先创新高', 'smt|10': 'SMT 背离：确认后再过 10 根 K 线反转', 'strong weak|first': '先突破弱高点，没有先跌破强低点', 'turtle|1': '海龟汤：1 根 K 线后反转',
+      'fvg|filled': 'FVG：52 根 K 线内完全回补', 'fvg|holds': 'FVG：先创新高，没有先跌破',
       'killzone|London': '伦敦扫亚盘后收回区间内', 'killzone|New York': '纽约扫伦敦后收回区间内',
     },
-    weeks: { 'sweep|4': '流动性扫荡：4 周后反转', 'smt|10': 'SMT 背离：确认后再过 10 天反转', 'turtle|1': '海龟汤：1 周后反转', 'quarterly|week': '季度理论：周三与周二方向相反' },
+    weeks: { 'sweep|4': '流动性扫荡：4 周后反转', 'smt|10': 'SMT 背离：确认后再过 10 天反转', 'turtle|1': '海龟汤：1 周后反转', 'quarterly|week': '季度理论：周三与周二方向相反', 'fvg|filled': 'FVG：52 周内完全回补' },
     why: {
       'order block|all': '价格回到订单块之后，在跌破它之前先创了新高。',
       'sweep|4': '价格越过前高，又收回到它下方。4 根 K 线后，收盘价比扫荡那根更低。',
@@ -140,6 +147,8 @@ const TEXT = {
       'smt|10': '一个品种创出更高的高点，另一个没有跟上。高点确认后再过 10 根 K 线，价格比确认时更低。',
       'strong weak|first': '上升趋势里，价格在跌破强低点之前，先突破了弱高点。',
       'turtle|1': '价格创出 20 根 K 线以来的新高，收盘却回到旧高点下方。下一根收得更低。',
+      'fvg|filled': '三根 K 线留下一个缺口。52 根 K 线内，价格把整个缺口补上。',
+      'fvg|holds': '价格回到缺口之后，在跌破它之前先创了新高。',
       'killzone|London': '伦敦时段只扫了亚盘的高点或低点中的一边，最后一根 K 线收回亚盘区间内。',
       'killzone|New York': '纽约时段只扫了伦敦的高点或低点中的一边，最后一根 K 线收回伦敦区间内。',
     },
