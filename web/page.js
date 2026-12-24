@@ -90,6 +90,9 @@ function table(rows, own, sides) {
   return box;
 }
 
+/** With ten rows, one outside its bar is no news. Only what 5% of the made-up markets or fewer show too is worth a headline. */
+const standsOut = (k, asMany) => k > 0 && asMany <= 5;
+
 /** What the dots and bars are. It stands above the table: read later, 35% looks like a bad win rate. */
 function legend(rows, own) {
   const key = el('div', 'key');
@@ -282,8 +285,9 @@ async function show(one) {
   const [more, less, few] = [count('ABOVE'), count('BELOW'), count('too few cases')];
   const judged = all.length - few;
   const final = n >= ALL; // before that a dot near the edge of its bar can still change sides, and people share the headline
-  $('headline').textContent = !judged ? T.nothing : final ? T.headline(judged, more, less) : T.early;
-  const notes = [final || !judged ? '' : fill(T.earlyNote, { n: number(n) }), one.example ? T.made : !final || !judged ? '' : more + less ? T.outside(Math.round(r.as_many), more + less, less) : T.insideNote,
+  const rare = standsOut(more + less, r.as_many);
+  $('headline').textContent = !judged ? T.nothing : !final ? T.early : rare ? T.headline(judged, more, less) : T.none;
+  const notes = [final || !judged ? '' : fill(T.earlyNote, { n: number(n) }), one.example ? T.made : !final || !judged ? '' : more + less ? T.outside(Math.round(r.as_many), judged, more + less, less, rare) : T.insideNote,
                  few && judged ? T.few : ''];
   const box = el('div');
   box.append(...notes.filter(Boolean).map((text) => el('p', '', text)), legend(all, true), el('p', 'dim', T.mirror), table(r.rows, true, one.trend));
@@ -423,11 +427,15 @@ function picture(one) {
   const rows = one.result.rows.concat(one.result.killzones).map((r) => ({ ...r, name: words.rules[r.key] || r.label }));
   const count = (verdict) => rows.filter((r) => r.verdict === verdict).length;
   const [more, less, judged] = [count('ABOVE'), count('BELOW'), rows.length - count('too few cases')];
-  const [n, size, unit, from, until] = one.charts[0];
+  const [, size, unit] = one.charts[0];
+  const n = number(one.charts.reduce((sum, x) => sum + Number(x[0].replace(/,/g, '')), 0)); // several files are counted together
+  const days = one.charts.flatMap((x) => x.slice(-2)).sort();
+  const [from, until] = [days[0], days[days.length - 1]];
+  const rare = standsOut(more + less, one.result.as_many);
   return {
     tag: one.example ? words.made : '',
     about: one.example ? [words.random] : [words.chart(one.names.map(symbolOf).join(' + '), size, unit), words.candles(n), words.months(from, until)],
-    hit: judged ? String(more) : '?', of: judged ? words.of(judged) : '', found: more > 0, lines: judged ? words.lines(judged) : words.nothing, after: judged > 0 && words.after,
+    hit: judged ? String(rare ? more : 0) : '?', of: judged ? words.of(judged) : '', found: rare && more > 0, lines: !judged ? words.nothing : rare ? words.lines(judged) : words.none(judged), after: judged > 0 && words.after,
     scale: words.scale, heads: words.heads, few: words.few, groups: [{ rows }],
     notes: [words.wins, one.example ? words.madeNote : more + less ? words.outside(Math.round(one.result.as_many), more + less) : words.inside],
     invite: words.invite, address: HOME,

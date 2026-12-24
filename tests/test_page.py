@@ -55,6 +55,7 @@ def compare(page, markets=''):
     """The page names its own command: run it and compare every line."""
     page.wait_for_selector('#out[data-markets%s]' % (markets and '="%s"' % markets), timeout=600000)
     early, saving = page.evaluate('[document.getElementById("headline").textContent, !document.getElementById("save").hidden]')
+    assert markets != '1000' or 'stands out from luck' in early or 'above luck' in early or '随机范围' in early or '超出运气' in early, early
     assert (markets == '1000') == saving == (early not in ('First look: the result can still change', '初步结果，还可能变化')), early
     command, shown = page.text_content('#printed').split('\n', 1)
     assert command.startswith('$ python smc_backtest.py ')

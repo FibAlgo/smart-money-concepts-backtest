@@ -15,7 +15,7 @@ const TEXT = {
         return y !== y2 ? m + ' ' + y + '–' + m2 + ' ' + y2 : (m === m2 ? m : m + '–' + m2) + ' ' + y;
       },
       made: 'MADE-UP CHART', random: 'random candles, no real market',
-      of: (n) => ' of ' + n, lines: () => ['ICT rules above', 'luck’s range'], nothing: ['Too few cases', 'to say anything'],
+      of: (n) => ' of ' + n, lines: () => ['ICT rules above', 'luck’s range'], none: () => ['ICT rules stand', 'out from luck'], nothing: ['Too few cases', 'to say anything'],
       scale: ['below', 'luck', 'above'], heads: ['came true', 'by luck'], few: 'too few cases',
       wins: 'Not win rates: compare with luck, not with 50%.', inside: 'A small edge can still hide inside that range.',
       outside: (p, k) => (p ? 'On ' + p + ' of 100 random charts, ' + (k === 1 ? 'a dot lands' : k + ' or more dots land') + ' outside too.' : 'Fewer than 1 in 100 random charts do this.'),
@@ -35,8 +35,9 @@ const TEXT = {
     headline: (n, more, less) => (more ? more + ' of ' + n + ' rules came out above luck\'s range on this chart' + (less ? ', ' + less + ' below it' : '')
       : 'No rule came out above luck\'s range on this chart' + (less ? ', ' + less + ' came out below it' : '')) + '.',
     nothing: 'Too few cases to say anything. Try a longer file.',
-    outside: (p, k, less) => 'That can be luck as well: in ' + p + '% of the made-up markets, at least ' + (k === 1 ? 'one rule lies' : k + ' rules lie') + ' outside too. '
-      + 'Test another period or another market before you believe it.' + (less ? ' And a low number doesn\'t mean that the opposite trade pays.' : ''),
+    none: 'Nothing on this chart stands out from luck.',
+    outside: (p, n, k, less, rare) => (rare ? 'In only ' : k + ' of ' + n + (k === 1 ? ' rules lies outside its bar, but in ' : ' rules lie outside their bars, but in ')) + (p || 'less than 1') + '% of the made-up markets, '
+      + (k === 1 ? 'at least one does too.' : 'at least ' + k + ' do too.') + (rare ? ' Test another period or another market before you believe it.' : '') + (less ? ' A low number doesn\'t mean that the opposite trade pays.' : ''),
     insideNote: '“Like luck” means that this chart shows no edge for the rule. It doesn\'t prove the rule useless: a small edge can hide inside the grey bar. A longer file makes the bars narrower.',
     few: 'Rules with fewer than 30 cases can\'t say anything yet. A longer file helps.',
     made: 'This example comes from a random number generator, so there is nothing to find in it. If a dot lies outside its bar here, that is luck too.',
@@ -130,7 +131,7 @@ const TEXT = {
         return y + '年' + m + (y !== y2 ? '月–' + y2 + '年' + m2 : m === m2 ? '' : '–' + m2) + '月';
       },
       made: '随机生成的图表', random: '不是真实行情',
-      of: () => ' 条', lines: (n) => [n + ' 条 ICT 规则', '高于随机的：'], after: true, nothing: ['次数太少', '看不出什么'],
+      of: () => ' 条', lines: (n) => [n + ' 条 ICT 规则', '高于随机的：'], none: (n) => [n + ' 条 ICT 规则', '超出运气的：'], after: true, nothing: ['次数太少', '看不出什么'],
       scale: ['偏低', '随机', '偏高'], heads: ['实际比例', '随机范围'], few: '次数太少',
       wins: '这不是胜率：要和随机范围比，不要和 50% 比。', inside: '优势太小的话，这里看不出来。',
       outside: (p, k) => (p ? '纯靠运气，100 次里也有 ' + p + ' 次会有' + (k === 1 ? '' : '至少 ' + k + ' 个') + '圆点超出范围。' : '纯靠运气，100 次里不到 1 次会这样。'),
@@ -147,7 +148,9 @@ const TEXT = {
       : '在这张图表上，没有哪条规则高于随机范围' + (less ? '，有 ' + less + ' 条低于随机范围' : '')) + '。',
     early: '初步结果，还可能变化', earlyNote: '灰条目前来自 {n} 组随机行情，算满 1,000 组才有最终结果。',
     nothing: '次数太少，看不出什么。换一个更长的文件试试。',
-    outside: (p, k, less) => '这也可能只是运气：' + p + '% 的随机行情里，同样有至少 ' + k + ' 条规则超出范围。先别急着相信，换一段时间或换个品种再测一次。' + (less ? '数字偏低，也不代表反着做能赚钱。' : ''),
+    none: '这张图表上，没有哪条规则明显超出运气。',
+    outside: (p, n, k, less, rare) => (rare ? '只有 ' + (p || '不到 1') + '% 的随机行情会出现至少 ' + k + ' 条规则超出范围。先别急着相信，换一段时间或换个品种再测一次。'
+      : n + ' 条规则里有 ' + k + ' 条超出范围，但在纯靠运气的随机行情里，也有 ' + p + '% 会出现至少 ' + k + ' 条。') + (less ? '数字偏低，也不代表反着做能赚钱。' : ''),
     insideNote: '“在范围内”的意思是：这张图表上看不出这条规则有优势。这不等于证明规则没用：微弱的优势可能藏在灰条里。K 线越多，灰条越窄。',
     few: '不到 30 次的规则还看不出什么，文件长一点会更好。',
     made: '这个示例是随机生成的，本来就没有规律。这里就算有圆点落在灰条外，也只是运气。',
