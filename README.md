@@ -19,6 +19,8 @@ Every rule here is counted twice: on real prices, and on 1,000 made-up markets w
 
 Ten of the eleven rows in the picture lie inside the range of luck. The one outside, gaps that were filled, lies below luck on the Fed's rates but not on the second set of rates, so we don't count it as a finding. That doesn't prove the rules useless, and a low number doesn't mean that the opposite trade pays.
 
+**Who else has tested this?** Others have counted far more cases than we have, among them 646,651 order blocks and 2.5 million fair value gaps. [Here are the counts we found](WHO-TESTED-ICT.md), concept by concept, each next to a control group and to ours.
+
 **What is missing?** The Federal Reserve publishes one rate a day, so there are no real wicks, no intraday candles, no gold and no stocks. The numbers say how often price got there, not what a trade earned. So test your own chart: gold, Bitcoin or NQ, 5-minute candles too.
 
 The picture shows only the main counts. We made 61 in all, and 14 lie outside their range, where luck alone would put about three. Nine of those 14 are one question asked in nine ways: how often does price come back into a gap and fill it? The other five lie only just outside. [How each rule is counted](#what-exactly-is-counted)
@@ -81,7 +83,7 @@ It needs at least 300 candles; 3,000 or more tell you much more.
 
 On candles of 1 hour or less, the script also counts killzones: Asia 20:00 to 00:00, London 02:00 to 05:00 and New York 07:00 to 10:00, in New York time. London passes only the high or only the low of the Asian range. Is its last close back inside that range? Then the same for New York after London.
 
-On a 1-hour gold chart, our [open-source TradingView indicator](https://github.com/FibAlgo/free-tradingview-indicators/blob/main/indicators/ict-session-killzones-sweep-outcome-record.pine) counted 805 such London sweeps up to 24 December 2026. Price was back inside after 38% of them. Is that more than luck? The indicator can't tell. This script can, on your own file. It uses the same rule, so the two counts differ by no more than the first and the last night and days after a gap in the data. Here with made-up prices:
+On a 1-hour gold chart, our [open-source TradingView indicator](https://github.com/FibAlgo/free-tradingview-indicators/blob/main/indicators/ict-session-killzones-sweep-outcome-record.pine) counted 805 such London sweeps up to 24 December 2026. Price was back inside after 38% of them. Is that more than luck? The indicator can't tell. This script can, on your own file. It uses the same rule. On the same candles, the two counts differ by no more than the first and the last night and days after a gap in the data. Your broker's candles will give other numbers. Here with made-up prices:
 
 ```
 $ python smc_backtest.py examples/random_mt5_year.csv --tz NY+7
@@ -99,11 +101,11 @@ New York sweeps London     207   32.9%   25.4% to 37.1%  inside          28.7%  
 
 **Which clock does your file use?** TradingView and Dukascopy name it in the file, there is nothing to do. MetaTrader writes the clock of your broker's server and doesn't say which one that is. The script doesn't guess, so tell it:
 
-| Your broker's clock | Add |
-|---|---|
-| 7 hours ahead of New York all year. A forex week starts at 00:00, as with many brokers | `--tz NY+7` |
-| 2 hours ahead of London all year. Summer time starts on the European date | `--tz LONDON+2` |
-| The same all year, no summer time | `--tz UTC+3` |
+| Your broker's clock | First candle of the week, on Monday | Add |
+|---|---|---|
+| 7 hours ahead of New York all year, as with many brokers | Forex 00:00, gold 01:00 | `--tz NY+7` |
+| 2 hours ahead of London all year. Summer time starts on the European date | The same, but one hour earlier for two or three weeks in March and one week around the end of October | `--tz LONDON+2` |
+| 3 hours ahead of UTC all year, no summer time | Forex 00:00 in summer and 01:00 in winter, gold an hour later | `--tz UTC+3` |
 
 Then check the line about your weeks. On a New York clock, forex opens on Sunday at 17:00, gold and US futures at 18:00. If your weeks start at another hour, or some of them an hour off, the clock is wrong. Only a holiday can add an odd one.
 
@@ -149,7 +151,7 @@ A swing high counts only after the candles to its right have closed. If you chan
 
 ## Others who count or code this
 
-- [Order Block Statistics](https://www.tradingview.com/script/yFmy3VBi-Order-Block-OB-Statistics-Real-Win-Rate-vs-Random-Levels/) by algolego, an open-source TradingView script, compares order blocks with random zones on Bitcoin, EUR/USD and S&P 500 futures. None of its 31 runs met its own decision rule.
+- [Who has tested ICT concepts?](WHO-TESTED-ICT.md) The counts by other people that have a control group, with their numbers and links.
 - [smart-money-concepts](https://github.com/joshyattridge/smart-money-concepts) by joshyattridge is a Python package that finds these patterns in your data.
 - [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip) is our count of RSI, MACD, candlestick and chart patterns with the same coin.
 
