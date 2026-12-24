@@ -4,6 +4,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import smc_backtest as smc
+import smt_pairs
 
 # row: (cases with a result, percent right), as in the README and in the articles it links to
 PUBLISHED = {
@@ -39,3 +40,13 @@ for bank, rows in PUBLISHED.items():
         for row, wanted in RANGES.items():
             assert tuple(round(x, 1) for x in smc.group_spread(groups[row])) == wanted, row
     print('%s: all %d published numbers counted again' % (bank, len(rows)))
+
+# smt_pairs.py, all pairs that move together: (new highs and lows, SMT cases with a result, percent right)
+for bank, wanted in (('fed', (17693, 5079, 50.6)), ('ecb', (15075, 4177, 49.8))):
+    rates, (ranked, enough), found = smc.bank_rates(bank), smt_pairs.choose(smc.bank_rates('fed')), []
+    for cor, one, other in ranked[:enough]:
+        pair = smt_pairs.two_charts(rates, one, other, cor < 0)
+        found.append(smt_pairs.count(pair, [chart.path for chart in pair]))
+    got = sum(r[0] for r in found), sum(r[2] for r in found), round(smt_pairs.percent(found), 1)
+    assert (enough, got) == (18, wanted), '%s, SMT pairs: published %s, counted %s' % (bank, wanted, got)
+    print('%s: SMT divergence on %d pairs counted again' % (bank, enough))
