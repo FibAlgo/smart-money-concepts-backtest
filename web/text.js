@@ -200,6 +200,7 @@ const TEXT = {
     file: '{name}：{candle}，{n} 根 K 线，{from} 至 {until}', bad: '，另有 {n} 行无法读取',
     pair: 'SMT 背离：两个文件有 {n} 根共同的 K 线，涨跌相关系数 {r}', turned: '，{name} 按反方向计算',
     apart: 'SMT 背离没有统计：两个文件里时间相同的 K 线只有 {n} 根。请导出相同周期、相同时区的 K 线。',
+    holes: '{name}：{all} 行里有 {n} 行无法读取，缺了这些 K 线，结果就不对了。第一个读不了的是：{row}',
     short: '{name}：能读取的 K 线只有 {n} 根，另有 {bad} 行无法读取。至少需要 300 根。文件里要有时间、开、高、低、收，和 TradingView、MT5 导出的一样。', empty: '文件是空的。',
   },
 };

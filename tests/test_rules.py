@@ -358,6 +358,21 @@ with tempfile.TemporaryDirectory() as folder:
             file.write(head + '\n' + '\n'.join(row.format(t=t.strftime(form), **dict(zip('ohlc', map(write, c)))) for t, c in reversed(list(zip(days, gold)))))
         got, bad = smc.read_candles(path)
         assert got == [(t,) + c for t, c in zip(days, gold)] and not bad, head
+    hours = [datetime(2026, 1, 5, tzinfo=timezone.utc) + timedelta(hours=i) for i in range(400)]
+    for form in (lambda t: '%d/%d/%d %d:00' % (t.month, t.day, t.year, t.hour), lambda t: '%d/%d/%d %d:00' % (t.year, t.month, t.day, t.hour),
+                 lambda t: '%d/%d/%d %d:00:00 %s' % (t.month, t.day, t.year, t.hour % 12 or 12, 'PM' if t.hour > 11 else 'AM')):
+        with open(path, 'w') as file:  # saved again in Excel: American, Chinese, and with AM and PM
+            file.write('time,open,high,low,close\n' + '\n'.join('%s,%s' % (form(t), ','.join(map(str, c))) for t, c in zip(hours, candles)))
+        got, bad = smc.read_candles(path)
+        assert [x[0] for x in got] == hours and not bad, form(hours[3])
+    with open(path, 'w') as file:
+        file.write('time,open,high,low,close\n' + '\n'.join('%s,%s' % (t.isoformat() if i % 5 else 'at night', ','.join(map(str, c))) for i, (t, c) in enumerate(zip(hours, candles))))
+    try:
+        smc.read_candles(path)
+    except SystemExit as reason:
+        assert '80 of 400 rows could not be read' in str(reason) and 'at night' in str(reason), reason
+    else:
+        raise AssertionError('a file with holes must be refused')
     old = [datetime(1960, 1, 1, tzinfo=timezone.utc) + timedelta(days=10 * i) for i in range(400)]
     for form in (lambda t: '%d' % ((t - datetime(1970, 1, 1, tzinfo=timezone.utc)).days * 86400), lambda t: t.strftime('%Y%m%d'), lambda t: t.strftime('%Y/%m/%d')):
         with open(path, 'w') as file:  # candles from before 1970
