@@ -32,7 +32,7 @@ if (zh) {
   for (const id of ['sources', 'how']) $(id).replaceChildren(...T[id].map((text) => el('li', '', text)));
   Object.assign($('other'), { href: '?lang=en', lang: 'en', textContent: 'English' });
   $('rules').href = 'https://github.com/FibAlgo/smart-money-concepts-backtest/blob/main/README.zh-CN.md#每个概念是怎么统计的';
-  $('library').href = $('library').href.replace('.com/library', '.com/zh/library').replace('content=page', 'content=page-zh');
+  for (const x of document.querySelectorAll('.library')) x.href = x.href.replace('.com/library', '.com/zh/library') + '-zh';
 }
 if (touch) document.querySelector('[data-t=drop]').textContent = T.dropTouch;
 
@@ -261,7 +261,7 @@ function killzones(one, rows) {
     box.append(one.picker);
   }
   if (rows.length) box.append(el('p', 'dim', T.kzHours), table(rows, true));
-  if (rows.length && one.checked) box.append(el('p', 'dim', fill(T.kzCheck, { starts: T.once(one.checked) })));
+  if (rows.length && one.checked && !one.example) box.append(el('p', 'dim', fill(T.kzCheck, { starts: T.once(one.checked) })));
   return box;
 }
 
@@ -275,17 +275,20 @@ async function show(one) {
   const count = (verdict) => all.filter((x) => x.verdict === verdict).length;
   const [more, less, few] = [count('ABOVE'), count('BELOW'), count('too few cases')];
   const judged = all.length - few;
-  $('headline').textContent = judged ? T.headline(judged, more, less) : T.nothing;
-  const notes = [one.example ? T.made : more + less ? T.outside(Math.round(r.as_many), more + less, less) : judged ? T.insideNote : '', few && judged ? T.few : ''];
+  const final = n >= ALL; // before that a dot near the edge of its bar can still change sides, and people share the headline
+  $('headline').textContent = !judged ? T.nothing : final ? T.headline(judged, more, less) : T.early;
+  const notes = [final || !judged ? '' : fill(T.earlyNote, { n: number(n) }), one.example ? T.made : !final || !judged ? '' : more + less ? T.outside(Math.round(r.as_many), more + less, less) : T.insideNote,
+                 few && judged ? T.few : ''];
   const box = el('div');
   box.append(...notes.filter(Boolean).map((text) => el('p', '', text)), legend(all, true), table(r.rows, true, one.trend));
   box.append(killzones(one, r.killzones));
   const [compared, changed] = one.look;
   box.append(el('p', changed ? 'error' : 'dim', changed ? fill(T.lookBad, { n: number(compared), k: number(changed) }) : T.mirror + ' ' + T.lookOk));
-  box.append(el('p', 'dim', n < ALL ? fill(T.rough, { n: number(n) }) : T.full));
+  if (final) box.append(el('p', 'dim', T.full));
   $('result').replaceChildren(box);
   $('printed').textContent = '$ python smc_backtest.py ' + one.names.join(' ') + ' --details' + (one.clock ? ' --tz ' + one.clock : '') + (n === ALL ? '' : ' --coins ' + n) + '\n' + r.printed;
-  $('tools').hidden = $('all').hidden = false;
+  $('tools').hidden = $('all').hidden = $('next').hidden = false;
+  $('save').hidden = $('copy').hidden = !final;
   $('second').hidden = one.files.length > 1 || Boolean(one.example);
   one.result = r;
   $('out').dataset.markets = n;
@@ -321,7 +324,7 @@ function clear() {
   delete $('out').dataset.markets;
   $('facts').replaceChildren();
   $('result').replaceChildren();
-  $('tools').hidden = $('all').hidden = $('more').hidden = true;
+  $('tools').hidden = $('all').hidden = $('more').hidden = $('next').hidden = true;
 }
 
 async function start(files, example, clock) {

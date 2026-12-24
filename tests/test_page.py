@@ -50,9 +50,11 @@ def no_overflow(page):
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'the page is wider than the screen'
 
 
-def compare(page):
+def compare(page, markets=''):
     """The page names its own command: run it and compare every line."""
-    page.wait_for_selector('#out[data-markets]', timeout=300000)
+    page.wait_for_selector('#out[data-markets%s]' % (markets and '="%s"' % markets), timeout=600000)
+    early, saving = page.evaluate('[document.getElementById("headline").textContent, !document.getElementById("save").hidden]')
+    assert (markets == '1000') == saving == (early not in ('First look: the result can still change', '初步结果，还可能变化')), early
     command, shown = page.text_content('#printed').split('\n', 1)
     assert command.startswith('$ python smc_backtest.py ')
     assert shown.strip() == command_line(command.split()[3:]), 'the page and the command line differ: ' + command
@@ -83,12 +85,13 @@ with sync_playwright() as p:
             shot(page, '-'.join([language, str(width)] + names + ['clock']))
         else:
             assert page.locator('#killzones .row').count() == 3 and not page.locator('#tz').count()
-        if page.locator('#more').is_visible():
-            page.locator('#more').click()
-        with page.expect_download() as picture:
-            page.locator('#save').click()
-        if SHOTS:
-            picture.value.save_as(os.path.join(SHOTS, 'picture-%s-%d.png' % (language, len(names))))
+        if len(names) == 1:  # the whole count, and the picture
+            print('As on the command line:', language, width, compare(page, '1000'))
+            shot(page, '-'.join([language, str(width)] + names + ['1000']))
+            with page.expect_download() as picture:
+                page.locator('#save').click()
+            if SHOTS:
+                picture.value.save_as(os.path.join(SHOTS, 'picture-%s.png' % language))
         assert not problems, problems
         assert {urlsplit(r.url).hostname for r in asked if not r.url.startswith(('blob:', 'data:'))} <= ALLOWED, 'the page asks a place it should not know'
         assert all(r.method == 'GET' and not r.post_data for r in asked), 'the page sends something'

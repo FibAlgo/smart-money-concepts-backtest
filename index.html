@@ -63,6 +63,7 @@
       <button id="copy" data-t="copy">Copy the result</button>
       <button id="second" data-t="second">Add a second market for SMT divergence</button>
     </div>
+    <p id="next" hidden><span data-t="next1">Want to see them on your chart? Order blocks, liquidity, SMT divergence and killzones are among</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page-result" data-t="free2">35 free TradingView indicators</a> <span data-t="next2">that open with a free FibAlgo account.</span></p>
     <details id="all" hidden>
       <summary data-t="all">All numbers, as the Python script prints them</summary>
       <pre id="printed"></pre>
@@ -82,14 +83,14 @@
     <ul id="how">
       <li>Luck isn't always 50%. When price comes back to an order block, the bottom of the block is usually closer than the high it has to pass. So even in made-up markets, price reaches that high in well under half of the cases.</li>
       <li>Every setup that fits the rule is counted, whatever the bias, the session or a second signal says. If you only take some of them, your result can differ.</li>
-      <li>It doesn't look into the future. The page cuts your chart off at five points and counts again. If a result changes because of later candles, it tells you.</li>
+      <li>It doesn't look into the future. As a test, the page also counts shortened copies of your chart. If a result changes because of later candles, it tells you.</li>
       <li>Being right isn't earning money. Spreads, fees and slippage are left out.</li>
     </ul>
     <p><a id="rules" href="https://github.com/FibAlgo/smart-money-concepts-backtest#what-exactly-is-counted" data-t="rules">Every rule in detail, and the code</a></p>
   </section>
 </main>
 <footer>
-  <p><span data-t="free1">Order blocks, liquidity, SMT divergence, killzones:</span> <a id="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page" data-t="free2">35 free TradingView indicators</a> <span data-t="free3">open with a free FibAlgo account.</span></p>
+  <p><span data-t="free1">Order blocks, liquidity, SMT divergence, killzones:</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page" data-t="free2">35 free TradingView indicators</a> <span data-t="free3">open with a free FibAlgo account.</span></p>
   <p class="dim"><small data-t="legal">No trading advice. Not affiliated with TradingView, MetaQuotes or Binance. Rates: Federal Reserve H.10, calculations by FibAlgo.</small></p>
 </footer>
 </div>
