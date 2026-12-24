@@ -52,3 +52,15 @@ for bank, wanted in (('fed', (17693, 5079, 50.6)), ('ecb', (15075, 4177, 49.8)))
     got = sum(r[0] for r in found), sum(r[2] for r in found), round(smt_pairs.percent(found), 1)
     assert (enough, got) == (18, wanted), '%s, SMT pairs: published %s, counted %s' % (bank, wanted, got)
     print('%s: SMT divergence on %d pairs counted again' % (bank, enough))
+
+# one day later, only the pairs that are not in the main table
+smt_pairs.DAYS, old = 1, {frozenset(p) for p in smc.PAIRS}
+for bank, wanted in (('fed', (16, 4548, 50.5)), ('ecb', (16, 3758, 51.2))):
+    rates, (ranked, enough), found = smc.bank_rates(bank), smt_pairs.choose(smc.bank_rates('fed')), []
+    for cor, one, other in ranked[:enough]:
+        if frozenset((one, other)) not in old:
+            pair = smt_pairs.two_charts(rates, one, other, cor < 0)
+            found.append(smt_pairs.count(pair, [chart.path for chart in pair]))
+    got = len(found), sum(r[2] for r in found), round(smt_pairs.percent(found), 1)
+    assert got == wanted, '%s, SMT pairs after one day: published %s, counted %s' % (bank, wanted, got)
+    print('%s: SMT divergence on %d new pairs counted again, one day later' % (bank, len(found)))

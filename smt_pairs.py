@@ -3,6 +3,7 @@
 
     python smt_pairs.py               every pair that moves together, on the Federal Reserve's dollar rates
     python smt_pairs.py --data ecb    the same pairs on the European Central Bank's rates since 1999
+    python smt_pairs.py --days 1      where price is one day later instead of ten (also 5, 20 and 40)
     python smt_pairs.py --coins 200   fewer coin-flip markets: quicker, but a rougher range
 
 Nine currencies against the dollar make 36 pairs. A pair is counted if its daily moves correlate 0.5 or more on the Federal Reserve's
@@ -25,6 +26,7 @@ import smc_backtest as smc
 
 LEAST = 0.5  # correlation of the daily moves
 RATES = ('EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'USDSEK', 'USDNOK')
+DAYS = 10
 WORLD = None
 
 
@@ -51,20 +53,21 @@ def choose(rates):
 
 
 def count(pair, paths):
-    """[new highs and lows, how many of them the other market did not make, cases with a known end, right after 10 days]"""
+    """[new highs and lows, how many of them the other market did not make, cases with a known end, right after DAYS days]"""
     out = [0, 0, 0, 0]
     for (_, row), _, _, right in smc.follow_pair(pair, paths):
         if row == 'share':
             out[0] += 1
             out[1] += right
-        elif row == 10 and right is not None:
+        elif row == DAYS and right is not None:
             out[2] += 1
             out[3] += right
     return out
 
 
-def prepare(pairs):
-    global WORLD
+def prepare(pairs, days):
+    global WORLD, DAYS
+    DAYS = days
     calendar = sorted({d for a, _ in pairs for d in a.times})
     place = {d: i for i, d in enumerate(calendar)}
     WORLD = pairs, [itemgetter(*[place[d] for d in a.times[1:]]) for a, _ in pairs], len(calendar)
@@ -88,11 +91,14 @@ def name(one, other, turned):
 
 
 def main():
+    global DAYS
     parser = argparse.ArgumentParser(description='SMT divergence, pair by pair')
     parser.add_argument('--data', choices=sorted(smc.BANKS), default='fed')
+    parser.add_argument('--days', type=int, choices=(1, 5, 10, 20, 40), default=10, help='days after the swing is known (10)')
     parser.add_argument('--coins', type=int, default=1000)
     parser.add_argument('--workers', type=int, default=min(8, os.cpu_count() or 1))
     q = parser.parse_args()
+    DAYS = q.days
     if hasattr(sys.stdout, 'reconfigure'):
         sys.stdout.reconfigure(encoding='utf-8')
     ranked, enough = choose(smc.bank_rates('fed'))
@@ -101,14 +107,14 @@ def main():
     chosen, rates = ranked[:enough] + below, smc.bank_rates(q.data)
     pairs = [two_charts(rates, one, other, cor < 0) for cor, one, other in chosen]
     real = [count(pair, [chart.path for chart in pair]) for pair in pairs]
-    with Pool(q.workers, prepare, (pairs,)) as pool:
+    with Pool(q.workers, prepare, (pairs, DAYS)) as pool:
         coins = pool.map(coin_market, range(q.coins), 4)
 
     print('%s, up to %s. %d of 36 pairs move together (correlation of the daily moves %.1f or more).' % (
         smc.BANKS[q.data][1], max(a.times[-1] for a, _ in pairs), enough, LEAST))
     print('%s coin-flip markets: the same moves, one coin a day for all currencies together.\n' % format(q.coins, ','))
     print('%-34s %5s %11s  %9s %6s %6s  %8s  %s' % ('', 'since', 'correlation', 'new highs', 'SMT', 'share', 'reversal', 'coin-flip range'))
-    print('%-34s %5s %11s  %9s %6s %6s  %8s' % ('', '', '', 'and lows', 'cases', '', '10 days'))
+    print('%-34s %5s %11s  %9s %6s %6s  %8s' % ('', '', '', 'and lows', 'cases', '', '%d day%s' % (DAYS, 's' * (DAYS > 1))))
     outside, ranges = 0, []
     for i, (cor, one, other) in enumerate(chosen):
         a = pairs[i][0]
@@ -135,7 +141,8 @@ def main():
     print('\nPairs outside their own range: %d of %d. In a coin-flip market %.1f on average, and at least one in %.0f%% of them.' % (
         outside, enough, sum(luck) / len(luck), 100 * sum(x > 0 for x in luck) / len(luck)))
     print('Pairs share currencies, so their cases are not independent of each other. The coin-flip range knows that, the number of cases does not.')
-    print('Reversal: 10 days after the swing is known, both markets are on the reversal side (half, if only one is). No spreads, no fees, no advice.')
+    print('Reversal: %d day%s after the swing is known, both markets are on the reversal side (half, if only one is). No spreads, no fees, no advice.' % (
+        DAYS, 's' * (DAYS > 1)))
 
 
 if __name__ == '__main__':
