@@ -86,9 +86,10 @@
 | [StatOasis](https://statoasis.com/overfit/research/ict-backtest-what-survives) | SPY，日线，1993 年起，扫近期低点 | 547 | 之后五天，比平时多涨 0.12%。不算成本，9 个版本里有 3 个赚得比随机入场多 | 和平时的五天比，运气范围内 |
 | [FibAlgo（我们）](README.zh-CN.md#流动性扫荡liquidity-sweep) | 九个美元货币对，周线，1974–2026 | 502 | 四周后反转的占 47.1% | 随机行情 45.1%–54.8%，运气范围内 |
 
-**前日高低点守得住吗？** 三项统计里，都不比别的价位更守得住，其中一项还更容易被突破。
+**前日高低点守得住吗？** 四项统计里，总体上都没有比别的价位或抛硬币的结果明显更好，其中一项还更容易被突破。
 
 - **[FxBacktest](https://fxbacktest.app/indicators/previous-day-high-low/)：** 8 个品种一共碰到 21,444 次，当天收盘又收回里面的占 49.7%；同样距离的对照价位，占 50.0%。
+- **[FibAlgo（我们）](https://github.com/FibAlgo/free-tradingview-indicators/blob/main/README.zh-CN.md#previous-day-and-week-high-low-outcome-record昨日上周高低点记录)：** 黄金，2025 年 6 月到 2026 年 12 月，价格越过前日高点的有 203 天，其中 100 天收盘又收回来了（收在高点或更低）。抛 203 次硬币，正面通常出现 88 到 115 次。金价上涨的阶段，越过高点的 116 天里有 46 天收回来，比抛硬币通常的次数少；下跌的阶段，87 天里有 54 天，比抛硬币通常的次数多。前日低点和上周高低点合起来，价格越过 266 次，到当天或当周收盘时收回来 134 次。
 - **[Whitman Trading](https://whitmantrading.com/how-to/spot-liquidity-on-a-chart/)：** SPY、QQQ 和 IWM 的日线上，越过前日高点的 11,805 天里，收盘又收回来的占 41.4%；越过前日低点的 10,062 天里占 47.4%。随机画的线是 40.9% 和 47.3%。
 - **[Telonics](https://www.telonicstrading.com/research-liquidity-sweeps.html)：** 七个期货品种上，第一次碰到前日高低点一共 13,587 次，其中 56.0% 先往前穿过一根普通 K 线的幅度，而不是先反弹这么远。对照价位是 50.1%，超出运气范围。但顺着突破去做，扣掉成本后还是亏的。
 - **一个赚钱的规则：** 道指期货上的一个反转规则，536 笔交易扣掉成本后每笔赚 89 美元，比换到别的日子的结果里 99.8% 都好，但 2020–2023 年赚得太少，作者认为还不能排除运气（[RIP Backtest](https://ripbacktest.com/posts/previous-day-high-low-strategy-ym/)）。
