@@ -22,14 +22,14 @@ Some of the authors sell trading products. So do we: TradingView indicators.
 | [Liquidity sweeps](#liquidity-sweeps) | 404,886 by PatternsWizard, daily chart | Price turned back after 47.5% of the sweeps. On random candles: 47.5%. Four smaller tests in the table beat their control group; only one of them made money after costs |
 | [BOS and CHoCH](#break-of-structure-bos-and-change-of-character-choch) | 408,052 by PatternsWizard, daily chart | Price didn't follow the break more than on random candles. As a trade, the BOS did worse |
 | [SMT divergence](#smt-divergence) | 36 tests by Trading Edge Journal, 16 of them with 2,100 to 21,000 divergences each | ES with NQ: none was better, beyond luck, than when both indices made the new high |
-| [OTE and Fibonacci levels](#ote-and-fibonacci-levels) | 41,578 pullbacks by PatternsWizard | 19.8% ended near 38.2%, 50% or 61.8%, against 19.7% near levels moved at random. Two smaller counts of the OTE zone found no gain either |
+| [OTE and Fibonacci levels](#ote-and-fibonacci-levels) | 41,578 pullbacks by PatternsWizard | 19.8% ended near 38.2%, 50% or 61.8%, against 19.7% near levels moved at random. Three smaller counts of the OTE zone found no clear gain either |
 | [Killzones and the Asian range](#killzones-and-the-asian-range) | 29,737 trades with the break and 24,811 against it, by FxBacktest | Going with London's break made 0.03R per trade, going against it lost 0.19R. Both beat random entries by a little |
 | [Silver Bullet](#silver-bullet) | 27,392 trades by FxBacktest | Lost 0.11R per trade and won as often as random entries. The 10:00 trades on US indices, held to the close, made 0.11R, but that is one result out of 90 |
 | [Judas swing and Power of Three](#judas-swing-and-power-of-three) | 4,841 days by Dobril Karakanchev | On 50.0% of days, price later went against the first move. Without any effect it would be about half |
 | [Whole ICT models](#whole-ict-models) | 16,962 trades by stellar-research, and 23,207 setups in another test | Lost money, within luck of the control group. One test by someone else beat random entries, but lost money too |
 | [Turtle Soup](#turtle-soup) | 1,107 trades by RIP Backtest | Did as well as the same orders on other days |
 | Breaker and mitigation blocks, strong and weak highs, Quarterly Theory | Only [ours](README.md#what-exactly-is-counted), 899 to 19,445 cases | None can be told apart from luck |
-| Premium and discount zones | None | |
+| Premium and discount zones | Only as a filter for sweeps, by [Telonics](#liquidity-sweeps) | −0.25R per trade after costs, against −0.27R at fake levels |
 
 **How to read the tables below**
 
@@ -75,13 +75,19 @@ Some of the authors sell trading products. So do we: TradingView indicators.
 |---|---|---:|---|---|
 | [PatternsWizard](https://patternswizard.com/liquidity-sweep/) | Stocks, ETFs, indices, forex and crypto, daily, since 1970 | 404,886 | After 47.5%, price moved back by one average candle before any candle closed beyond the wick | Random candles: 47.5%, within luck |
 | same page | Forex and crypto, 1 hour, since 2012 | 146,922 | 49.4% | Random candles: 48.7%, beyond luck, but too little to pay the costs |
+| [Telonics](https://www.telonicstrading.com/research-liquidity-sweeps.html) | Seven futures markets: stock indices, gold, silver and oil, 5 minutes, 2019–2026 | 23,718 | 49.9% moved back by one average candle before moving on as far. With each of ten common confirmations, the trade lost money after costs | Fake levels at the same distance and time of day: 50.0%, within luck |
 | [FxBacktest](https://fxbacktest.app/research/liquidity-grab-win-rate/) | 22 markets, 15 minutes, 2021–2026, previous day's high and low | 11,990 trades | 48.7% won after price had closed back inside, with the target as far as the stop. Without waiting for that close: 40.9% of 18,088 | Entries at fixed times in the same hours won 49.4%. After waiting: within luck. Without waiting: clearly worse, beyond luck |
 | [FxBacktest](https://fxbacktest.app/liquidity-sweep-strategy/), a later test | 8 markets, 15 minutes, 2015–2026, previous day's high and low | 11,960 trades | −0.10R after the spread, with a 2R target | 0.04R better than random entries: beyond luck |
 | [Trading Edge Journal](https://tradingedgejournal.com/blog/do-liquidity-sweeps-work/) | NQ, 1 minute, 2010–2026, sweep of the Asian or London range, then an inverse fair value gap | 1,540 trades | −0.10R after costs | Random entries: −0.20R, beyond luck |
 | [RIP Backtest](https://ripbacktest.com/posts/ict-smart-money-concepts-backtests/) | NQ, 1 and 5 minutes, 2010–2019, with a rule chosen on 2020–2026 | 3,179 trades | +$18.94 per trade before costs, +$3.18 after them. Without the 10 best trades it lost money | Better than all 500 runs of the same trades on other days: beyond luck. The only one of his 17 ICT versions to manage that |
 | [FibAlgo](README.md#what-exactly-is-counted) | Nine currency pairs with the US dollar, weekly, 1974–2026 | 502 | 47.1% had turned four weeks later | Coin-flip markets: 45.1–54.8%, within luck |
 
-**Does the previous day's high or low hold?** On 21,444 touches in eight markets, the day closed back inside in 49.7% of the cases, and in 50.0% for a fake level at the same distance ([FxBacktest](https://fxbacktest.app/indicators/previous-day-high-low/)). A reversal rule on Dow futures made $89 per trade after costs in 536 trades and beat 99.8% of the runs, but its profit in 2020–2023 was too weak for the author to rule out luck ([RIP Backtest](https://ripbacktest.com/posts/previous-day-high-low-strategy-ym/)).
+**Does the previous day's high or low hold?** Not more often than other levels, in three counts. In one of them it broke more often.
+
+- **[FxBacktest](https://fxbacktest.app/indicators/previous-day-high-low/):** on 21,444 touches in eight markets, the day closed back inside in 49.7% of the cases, against 50.0% for a fake level at the same distance.
+- **[Whitman Trading](https://whitmantrading.com/how-to/spot-liquidity-on-a-chart/):** on the daily charts of SPY, QQQ and IWM, price closed back inside in 41.4% of the 11,805 days on which it had passed the high, and in 47.4% of 10,062 for the low. Random lines: 40.9% and 47.3%.
+- **[Telonics](https://www.telonicstrading.com/research-liquidity-sweeps.html):** at 13,587 first touches in seven futures markets, price ran through the level by one average candle, before bouncing as far, in 56.0% of the cases. Fake levels: 50.1%, beyond luck. Trading that break still lost money after costs.
+- **A rule that made money:** a reversal rule on Dow futures made $89 per trade after costs in 536 trades and beat 99.8% of the runs, but its profit in 2020–2023 was too weak for the author to rule out luck ([RIP Backtest](https://ripbacktest.com/posts/previous-day-high-low-strategy-ym/)).
 
 ## Break of structure (BOS) and change of character (CHoCH)
 
@@ -111,6 +117,7 @@ Volkov also tried an entry without waiting for a pullback, on three other coins.
 | [PatternsWizard](https://patternswizard.com/fibonacci-retracement/) | 96 markets, daily | 41,578 pullbacks that ended before the start of the move | 19.8% ended within 2.5 points of 38.2%, 50% or 61.8% | The same levels moved at random: 19.7%, within luck |
 | same page | Indices, forex and crypto, daily | 13,446 swings | Price bounced at 51.5% of first touches, all five levels from 23.6% to 78.6% together | Random levels on the same swings: 51.3%, within luck |
 | [StatOasis](https://statoasis.com/overfit/research/ict-backtest-what-survives) | SPY, daily, since 1993, pullbacks of 61.8% to 78.6% | 206 | Over five days, price rose 0.03% less than it usually does | Against the usual five days: within luck. None of 18 versions earned more than random entries |
+| [Backtestle](https://www.backtestle.com/en/veri/strateji/ict-ote) | EUR/USD, 15 minutes, 2016–2026, entry at 70.5% after a sweep and a break of structure | 308 trades | −0.17R after costs | Random direction at the same moments: −0.22R. The rule beat 66% of 50 such runs |
 | [FibAlgo](README.md#what-exactly-is-counted) | Seven currency pairs with the US dollar, weekly, 1974–2026, pullbacks of 62% | 2,014 | 32.6% made a new high before price fell below the start of the move | Coin-flip markets: 29.9–33.9%, within luck |
 
 ## Killzones and the Asian range
@@ -167,7 +174,7 @@ A sweep, then a shift in structure, then an entry in the fair value gap, often c
 | Who | Market and chart | How many? | Turtle Soup | Control group |
 |---|---|---:|---|---|
 | [RIP Backtest](https://ripbacktest.com/posts/turtle-soup-trading-strategy-es-futures/) | ES, daily setups, 2010–2026 | 1,107 trades in four versions | Buying failed new lows made money, selling failed new highs lost it | The same orders on other days: the four versions beat 52% to 84% of the runs, where 95% was needed |
-| [FibAlgo](README.md#what-exactly-is-counted) | Currency pairs with the US dollar, weekly, 1974–2026 | 339 | 50.1% had turned a week later | Coin-flip markets: 44.4–55.6%, within luck |
+| [FibAlgo](README.md#what-exactly-is-counted) | Nine currency pairs with the US dollar, weekly, 1974–2026 | 339 | 50.1% had turned a week later | Coin-flip markets: 44.4–55.6%, within luck |
 
 ## Many concepts on 496 stocks
 
