@@ -57,8 +57,9 @@ The last decimal can differ from computer to computer.
 |---|---|
 | **MetaTrader 5,** free | Press Ctrl+U, choose the symbol and open the Bars tab. Pick the timeframe and the dates, click Request, then Export Bars. |
 | **TradingView,** Plus plan or higher | Choose Download chart data from the menu in the upper toolbar. You get the candles that your chart has loaded, so scroll left first. |
+| **Dukascopy,** free | The CSV files of its [Historical Data Export](https://www.dukascopy.com/swiss/english/marketwatch/historical/) work as they are: forex, gold, indices. |
 | **Binance,** free | The [public candle files](https://data.binance.vision/) work as they are. |
-| **Anywhere else** | A CSV with time, open, high, low and close. |
+| **Anywhere else** | A CSV with time, open, high, low and close. Daily files from investing.com or Nasdaq work too, and so does a file that a European Excel saved with decimal commas. |
 
 It needs at least 300 candles; 3,000 or more tell you much more.
 

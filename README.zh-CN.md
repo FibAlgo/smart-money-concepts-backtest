@@ -61,6 +61,7 @@ SMT divergence reverses                68   44.5%   41.1% to 58.9%  inside      
 
 - **MT5（免费）：** 按 Ctrl+U 打开“交易品种”，切到“柱”（Bars）标签，选周期和日期，点“请求”，再导出。
 - **TradingView（Plus 或更高套餐）：** 图表上方工具栏的下拉菜单 →“导出图表数据…”。图上显示多少就导出多少，想要更多就先把图表往左拖。
+- **Dukascopy（免费）：** [历史数据导出](https://www.dukascopy.com/swiss/english/marketwatch/historical/)页面下载的 CSV 可以直接用，有外汇、黄金和指数。
 - **币安（免费）：** [公开的历史 K 线文件](https://data.binance.vision/)，解压后可以直接用。
 - **其他来源：** 表头用英文，时间也可以是 Unix 时间戳。没有表头的文件，按时间、开、高、低、收的顺序排列就行。
 

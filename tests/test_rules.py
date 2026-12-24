@@ -266,6 +266,11 @@ FILES = {
     'MetaTrader 5, chart saved as CSV': ('\r\n'.join(x + ',900,0,2' for x in rows(lambda t: t.strftime('%Y.%m.%d,%H:%M'))), 'utf-16'),
     'Binance': ('\n'.join(x + ',1.5,0' for x in rows(lambda t: '%d' % (1000 * t.timestamp()))), 'utf-8'),
     'pandas': (',open_time,open,high,low,close,volume\n' + '\n'.join('%d,%s,7' % (i, x) for i, x in enumerate(rows(str))), 'utf-8'),
+    'Dukascopy': ('Gmt time,Open,High,Low,Close,Volume\n' + '\n'.join(x + ',1234.5' for x in rows(lambda t: t.strftime('%d.%m.%Y %H:%M:%S.000'))), 'utf-8'),
+    'Dukascopy, local time': ('Local time,Open,High,Low,Close,Volume\n' + '\n'.join(
+        x + ',1234.5' for x in rows(lambda t: t.astimezone(new_york).strftime('%d.%m.%Y %H:%M:%S.000 GMT%z'))), 'utf-8'),
+    'saved again in a European Excel': ('time;open;high;low;close\n' + '\n'.join(
+        ';'.join([t.strftime('%d.%m.%Y %H:%M')] + [('%.2f' % x).replace('.', ',') for x in c]) for t, c in zip(hours, candles)), 'utf-8-sig'),
     'newest first, one row twice, one broken': ('Date;Open;High;Low;Close\n' + '\n'.join(list(reversed(rows(lambda t: t.strftime('%Y-%m-%d %H:%M'), ';'))) + rows(lambda t: t.strftime('%Y-%m-%d %H:%M'), ';')[:1]
                                                 + ['2024-02-01 00:00;1;0.5;2;1']).replace('.', ','), 'utf-8'),
 }
@@ -281,6 +286,25 @@ with tempfile.TemporaryDirectory() as folder:
             '\t'.join([(datetime(2020, 1, 1) + timedelta(days=i)).strftime('%Y.%m.%d')] + ['%.2f' % x for x in c] + ['900', '0', '2']) for i, c in enumerate(candles)))
     got, bad = smc.read_candles(path)
     assert [x[1:] for x in got] == candles and got[1][0] == datetime(2020, 1, 2, tzinfo=timezone.utc) and not bad
+    gold = [tuple(round(30 * x, 2) for x in c) for c in candles]
+    days = [datetime(2020, 1, 1, tzinfo=timezone.utc) + timedelta(days=i) for i in range(400)]
+
+    def english(x):
+        return format(x, ',.2f')
+
+    def german(x):
+        return english(x).replace(',', ' ').replace('.', ',').replace(' ', '.')
+
+    for head, form, write, row in (  # daily files, the close stands first and prices have a thousands separator
+            ('"Date","Price","Open","High","Low","Vol.","Change %"', '%m/%d/%Y', english, '"{t}","{c}","{o}","{h}","{l}","","0.1%"'),
+            ('"Date","Price","Open","High","Low","Vol.","Change %"', '%d/%m/%Y', english, '"{t}","{c}","{o}","{h}","{l}","","0.1%"'),
+            ('"Datum","Zuletzt","Er\u00f6ffn.","Hoch","Tief","Vol.","+/- %"', '%d.%m.%Y', german, '"{t}","{c}","{o}","{h}","{l}","","0,1%"'),
+            ('Datum;Zuletzt;Er\u00f6ffn.;Hoch;Tief;Vol.;+/- %', '%d.%m.%Y', german, '{t};{c};{o};{h};{l};;0,1%'),
+            ('Date,Close/Last,Volume,Open,High,Low', '%m/%d/%Y', lambda x: '$%.2f' % x, '{t},{c},100,{o},{h},{l}')):
+        with open(path, 'w', encoding='utf-8-sig') as file:
+            file.write(head + '\n' + '\n'.join(row.format(t=t.strftime(form), **dict(zip('ohlc', map(write, c)))) for t, c in reversed(list(zip(days, gold)))))
+        got, bad = smc.read_candles(path)
+        assert got == [(t,) + c for t, c in zip(days, gold)] and not bad, head
     old = [datetime(1960, 1, 1, tzinfo=timezone.utc) + timedelta(days=10 * i) for i in range(400)]
     for form in (lambda t: '%d' % ((t - datetime(1970, 1, 1, tzinfo=timezone.utc)).days * 86400), lambda t: t.strftime('%Y%m%d'), lambda t: t.strftime('%Y/%m/%d')):
         with open(path, 'w') as file:  # candles from before 1970
@@ -293,5 +317,5 @@ with tempfile.TemporaryDirectory() as folder:
             file.write('time,open,high,low,close\n' + '\n'.join('%d,%s' % ((start + timedelta(days=i)).timestamp(), ','.join(map(str, c))) for i, c in enumerate(candles)))
     charts, pairs, notes = smc.own_charts(names)
     assert charts[0].times == charts[1].times and len(pairs) == 1 and pairs[0][0].times[0].date().isoformat() == '2024-01-02', notes
-print('Files: %s and daily MetaTrader 5 candles are read alike' % ', '.join(FILES))
+print('Files: %s and daily files of MetaTrader 5, investing.com and Nasdaq are read alike' % ', '.join(FILES))
 print('All checks passed')
