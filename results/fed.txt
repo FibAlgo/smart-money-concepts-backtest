@@ -1,0 +1,83 @@
+$ python smc_backtest.py --details
+Federal Reserve H.10: nine dollar rates, one a day, 1974-01-02 to 2026-12-18. Weekly candles, except SMT and strong/weak (daily).
+Look-ahead check: charts cut off at five points and counted again, 106,645 cases compared, none changed.
+1,000 coin-flip markets: the same moves, a coin decides the direction of each.
+
+                                                                 cases    real  coin-flip range
+Order block holds                                                2,461   30.4%   27.9% to 31.3%  inside
+Liquidity sweep reverses                                           502   47.1%   45.1% to 54.8%  inside
+Breaker block turns price away                                   1,017   34.3%   30.1% to 36.2%  inside
+Mitigation block turns price away                                  899   35.9%   31.3% to 37.5%  inside
+OTE pullback resumes the move                                    2,014   32.6%   29.9% to 33.9%  inside
+SMT divergence reverses                                          1,025   50.9%   47.7% to 52.4%  inside
+Weak high or low breaks first                                    1,093   63.1%   57.5% to 65.8%  inside
+Turtle Soup reverses                                               339   50.1%   44.4% to 55.6%  inside
+Quarterly Theory: Q3 reverses Q2                                19,445   49.9%   49.0% to 51.0%  inside
+
+Order block: price comes back to it, then makes a new high (low) before it goes through the block
+  price came back to the block within 52 weeks                   2,955   83.7%   84.3% to 87.3%  BELOW
+  the block held                                                 2,461   30.4%   27.9% to 31.3%  inside
+    the move had passed the last swing high                      1,164   22.9%   20.8% to 25.5%  inside
+    it had not                                                   1,297   37.2%   33.9% to 38.8%  inside
+    difference, points                                                  -14.3%  -16.7% to -9.5%  inside
+  body of the candle only                                        2,359   23.8%   21.3% to 24.5%  inside
+  swings with 3 candles on each side                             1,831   28.6%   25.9% to 29.7%  inside
+  half the time limit                                            2,272   31.6%   29.1% to 32.6%  inside
+
+Liquidity sweep: price passes a swing high (low) and closes back
+  first passes that closed back = sweeps                         2,084   24.2%   24.8% to 29.3%  BELOW
+  on the reversal side 1 week later                                503   48.5%   45.0% to 54.6%  inside
+  on the reversal side 2 weeks later                               503   47.8%   45.3% to 54.8%  inside
+  on the reversal side 4 weeks later                               502   47.1%   45.1% to 54.8%  inside
+  on the reversal side 8 weeks later                               502   47.6%   44.6% to 55.4%  inside
+  on the reversal side 12 weeks later                              500   44.8%   44.9% to 55.4%  BELOW
+  the level was closed through within 4 weeks                      502   61.6%   53.0% to 63.0%  inside
+  the level was closed through within 12 weeks                     500   77.6%   69.6% to 78.2%  inside
+  target reached before the stop, 1 to 1                           503   45.1%   44.9% to 54.7%  inside
+  target reached before the stop, 2 to 1                           503   33.4%   33.1% to 42.0%  inside
+  closed past the level instead: further out 4 weeks later       1,578   53.7%   46.0% to 53.8%  inside
+
+Breaker and mitigation block: a failed order block, price comes back to it and turns away
+  price came back to the failed block within 52 weeks            2,178   88.2%   88.1% to 91.8%  inside
+  turned away                                                    1,916   35.1%   31.4% to 36.0%  inside
+    breaker block                                                1,017   34.3%   30.1% to 36.2%  inside
+    mitigation block                                               899   35.9%   31.3% to 37.5%  inside
+    difference, points                                                   -1.6%   -5.5% to  3.0%  inside
+
+Optimal trade entry: a pullback into the leg, then a new high (low) before the leg is lost
+  pullback to 62%                                                2,014   32.6%   29.9% to 33.9%  inside
+  pullback to 70.5%                                              1,887   25.2%   22.8% to 26.5%  inside
+  pullback to 79%                                                1,771   19.0%   15.8% to 19.1%  inside
+  pullback to 62% that turned before 79%                         2,014   17.1%   16.2% to 19.6%  inside
+
+SMT divergence: one market makes a new swing high (low), the other does not
+  new highs and lows that the other market did not make          3,482   29.4%   29.7% to 33.0%  BELOW
+  on the reversal side 1 day later                               1,025   52.9%   47.5% to 52.4%  ABOVE
+  on the reversal side 5 days later                              1,025   51.1%   47.7% to 52.4%  inside
+  on the reversal side 10 days later                             1,025   50.9%   47.7% to 52.4%  inside
+  on the reversal side 20 days later                             1,025   50.9%   48.0% to 52.2%  inside
+  on the reversal side 40 days later                             1,023   50.8%   47.9% to 52.1%  inside
+  both markets made it: reversal side 10 days later              2,457   49.5%   47.6% to 52.3%  inside
+  the other market made it after all within 20 days              1,025   31.8%   31.3% to 36.8%  inside
+  counted from the high itself, 10 days later (hindsight)        1,025   75.8%   73.7% to 77.4%  inside
+
+Strong and weak highs and lows: price passes the weak line first
+  all cases                                                      1,093   63.1%   57.5% to 65.8%  inside
+    price stood near the strong line                               226   27.9%   19.9% to 33.6%  inside
+    about halfway                                                  239   52.3%   42.4% to 58.0%  inside
+    near the weak line                                             628   79.9%   75.3% to 82.7%  inside
+
+Turtle Soup: a new 20-week high (low) fails
+  same candle, on the reversal side 1 week later                   339   50.1%   44.4% to 55.6%  inside
+  same candle, on the reversal side 4 weeks later                  341   44.6%   44.3% to 55.7%  inside
+  Plus One on daily rates, 1 day later                           2,259   49.7%   47.7% to 52.3%  inside
+  Plus One on daily rates, 5 days later                          2,283   50.1%   47.6% to 52.4%  inside
+
+Quarterly Theory: the third quarter moves against the second
+  week: Wednesday against Tuesday                               19,445   49.9%   49.0% to 51.0%  inside
+  month: third week against second                               5,343   48.8%   47.9% to 52.1%  inside
+  year: July to September against April to June                    441   44.9%   42.9% to 57.1%  inside
+
+inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
+in 30% of the coin-flip markets at least one of these 7 rows was outside. Only compare a number with the range in its own row.
+No spreads, no fees, no advice. Rules: https://github.com/FibAlgo/smart-money-concepts-backtest

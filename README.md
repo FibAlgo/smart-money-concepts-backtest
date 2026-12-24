@@ -1,0 +1,121 @@
+# Do smart money concepts (ICT, SMC) beat a coin flip?
+
+**English** · [简体中文](README.zh-CN.md)
+
+[![tests](https://github.com/FibAlgo/smart-money-concepts-backtest/actions/workflows/tests.yml/badge.svg)](https://github.com/FibAlgo/smart-money-concepts-backtest/actions/workflows/tests.yml)
+
+Every rule here is counted twice: on real prices, and on 1,000 made-up markets where only luck decides. Order blocks, liquidity sweeps, SMT divergence, breaker blocks, OTE and more, in one Python file. It comes with nine dollar exchange rates, the oldest since 1974, and also runs **on the chart you download from TradingView or MetaTrader 5**.
+
+<img src='charts/overview.svg' alt='How often nine smart money rules were right on exchange rates since 1974, next to what pure luck gives. All nine lie inside the range of luck.'>
+
+**Luck isn't always 50%.** The made-up markets repeat every real move at its real size. A coin only decides up or down: one coin a day, the same for all nine rates. Take an order block: when price comes back, the bottom of the block is usually closer than the high it has to pass. So even on pure luck, the new high comes first only about 30% of the time.
+
+1. **SMT divergence:** ten days after the high, price had turned in 76% of the cases. That looks good, but pure luck gives 76% too: a high only becomes a high because price falls after it. You can't know it until five days later. Counted from that day, price had turned in 50.9% of 1,025 cases ten days later. Pure luck gives 47.7% to 52.4%.
+2. **Order block:** 2,461 times price came back to a block and then, within a year, either made a new high or fell below the block. The new high came first in 30.4% of the cases, the break in all others. Pure luck gives 27.9% to 31.3%. A new high is above every price since price left the block. Bearish blocks are counted in mirror image.
+3. **Liquidity sweep:** four weeks after a high was swept, price was lower than at the end of the sweep week in 47.1% of 502 cases (after a swept low: higher). Pure luck gives 45.1% to 54.8%.
+
+On these exchange rates, none of the nine rows can be told apart from luck. That doesn't prove the rules useless, and a low number doesn't mean that the opposite trade pays.
+
+**What is missing?** The Federal Reserve publishes one rate a day, so there are no real wicks, no intraday candles, no gold and no stocks. The numbers say how often price got there, not what a trade earned. So test your own chart: gold, Bitcoin or NQ, 5-minute candles too.
+
+The picture shows one count per rule. We made 48 in all: five lie just outside their range, and luck alone would put two or three there. [How each rule is counted](#what-exactly-is-counted)
+
+## Test your own chart
+
+```
+git clone https://github.com/FibAlgo/smart-money-concepts-backtest
+cd smart-money-concepts-backtest
+python smc_backtest.py my_chart.csv
+```
+
+Python 3.8 or later, nothing to install. No git? Download [the script](https://raw.githubusercontent.com/FibAlgo/smart-money-concepts-backtest/main/smc_backtest.py) alone and put it next to your file. Your file stays on your computer.
+
+You can try it with the two files in [`examples/`](examples). They are made up by a random number generator, so there is nothing to find in them:
+
+```
+$ python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv
+
+                                    cases    real  coin-flip range                bullish bearish
+Order block holds                     862   36.5%   33.4% to 39.3%  inside          34.5%   38.6%
+Liquidity sweep reverses              176   42.0%   41.9% to 57.4%  inside          45.5%   39.4%
+Breaker block turns price away        390   41.8%   32.3% to 42.9%  inside          43.1%   40.4%
+Mitigation block turns price away     280   42.9%   32.3% to 44.4%  inside          45.7%   40.1%
+OTE pullback resumes the move         680   31.6%   29.5% to 36.2%  inside          30.9%   32.4%
+SMT divergence reverses                68   44.5%   41.1% to 58.8%  inside          55.0%   33.3%
+Weak high or low breaks first          70   51.4%   45.8% to 76.6%  inside          64.3%   42.9%
+Turtle Soup reverses                  115   51.3%   41.5% to 58.0%  inside          51.9%   50.8%
+```
+
+- **inside:** can't be told apart from chance.
+- **ABOVE, BELOW:** outside the range. Chance alone does that about once in 20 rows, so try another period or market before you believe it.
+- **too few cases:** fewer than 30.
+- **bullish, bearish:** the coin-flip markets have no trend. If your market mostly went one way, the setups in that direction look better than they are, so trust the total more than these two columns.
+
+The last decimal can differ from computer to computer.
+
+| Where is the file from? | How do you get it? |
+|---|---|
+| **MetaTrader 5,** free | Press Ctrl+U, choose the symbol and open the Bars tab. Pick the timeframe and the dates, click Request, then Export Bars. |
+| **TradingView,** Plus plan or higher | Choose Download chart data from the menu in the upper toolbar. You get the candles that your chart has loaded, so scroll left first. |
+| **Binance,** free | The [public candle files](https://data.binance.vision/) work as they are. |
+| **Anywhere else** | A CSV with time, open, high, low and close. |
+
+It needs at least 300 candles; 3,000 or more tell you much more.
+
+**SMT divergence needs two files** with the same candle size: `python smc_backtest.py nq.csv es.csv`. If the two move against each other, like EUR/USD and the dollar index, the second one is read upside down.
+
+`--details` prints every row. `--svg result.svg` draws the picture for your chart. 3,000 candles take about half a minute, 20,000 a few minutes; `--coins 200` is quicker, but the range gets rougher.
+
+## What exactly is counted?
+
+On your own file, every week or day below is one candle. Each rule is written for one direction here, the other one is its mirror image.
+
+| Concept | It counts as right when | Cases | Real | Pure luck |
+|---|---|---:|---:|---:|
+| **Order block** | The last falling candle at a swing low, wicks included. Price closes above it, comes back and makes a new high before it falls below the block (a wick is enough). | 2,461 | 30.4% | 27.9–31.3% |
+| **Liquidity sweep** ([guide](https://fibalgo.com/education/liquidity-sweep?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | A weekly candle passes a swing high, five lower highs on each side, for the first time and closes back below it. Four weeks later the close is lower. | 502 | 47.1% | 45.1–54.8% |
+| **Breaker block** ([guide](https://fibalgo.com/education/breaker-block?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Price leaves an order block, passes the old high, then a candle closes below the block. Price comes back up to it and makes a new low before it gets through. | 1,017 | 34.3% | 30.1–36.2% |
+| **Mitigation block** | The same, but price never passed the old high. | 899 | 35.9% | 31.3–37.5% |
+| **OTE** ([guide](https://fibalgo.com/education/ote-trading?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Price breaks an old high, then gives back 62% of the leg. It makes a new high before it falls below the start of the leg. | 2,014 | 32.6% | 29.9–33.9% |
+| **SMT divergence** ([guide](https://fibalgo.com/education/smt-divergence?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | GBP/USD makes a higher swing high, EUR/USD doesn't, or the other way round. Ten days after the high is confirmed, price is lower. Also AUD with NZD and JPY with CHF. | 1,025 | 50.9% | 47.7–52.4% |
+| **Strong and weak highs** ([guide](https://fibalgo.com/education/strong-high-weak-high?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | In an uptrend, price passes the weak high before the strong low. | 1,093 | 63.1% | 57.5–65.8% |
+| **Turtle Soup** ([guide](https://fibalgo.com/education/turtle-soup-trading?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | A weekly candle passes the high of the last 20 weeks, which is at least four weeks old, and closes back below it. A week later the close is lower. | 339 | 50.1% | 44.4–55.6% |
+| **Quarterly Theory** ([guide](https://fibalgo.com/education/quarterly-theory?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Monday to Thursday are the four quarters of the week. Wednesday moves against Tuesday. | 19,445 | 49.9% | 49.0–51.0% |
+
+- **Order blocks whose move broke the last swing high** held less often (22.9%) than the others (37.2%). Luck does the same (23.1% and 36.3%), because the new high is farther away.
+- **Cases** are the ones with a result. If neither end came within a year, or the data ended first, a case stays open and isn't in the table. The OTE guide counts those too, so it says 2,108 pullbacks instead of 2,014. An unchanged price counts as half. For SMT, each of the two markets counts as half.
+- **Compare a number only with the range next to it.** The rows ask different questions. A breaker turns price away in only a third of the cases, on pure luck too, because the far side of the block is usually closer than the last low.
+- **The weekly candles are built from one rate a day,** so their high is the highest of these rates, not the real wick. On your own file the real highs and lows count. If one candle touches both ends, the case is left out. Quarterly Theory needs fixed clock times and is only counted on the central bank rates.
+- **All 48 rows** are in [`results/fed.txt`](results/fed.txt), with other horizons, 1 to 1 and 2 to 1 targets, and OTE at 70.5% and 79%. Five lie just outside their range; luck alone would put two or three there, and in 11.5% of the made-up markets it's five or more. Price was on the reversal side one day after an SMT divergence in 52.9% of the cases (luck: 47.5% to 52.4%) and twelve weeks after a sweep in 44.8% (luck: 44.9% to 55.4%). The other three say that sweeps, SMT divergences and returns to an order block come up a little less often than on luck.
+- **A second set of rates,** from the European Central Bank since 1999, puts every row of the table inside too: [`results/ecb.txt`](results/ecb.txt).
+- **The rules were written down before the first count.** Order blocks, breakers, OTE, SMT divergence and strong highs were then counted a second time from the rule in words, without looking at the code, and gave the same numbers. For Turtle Soup and Quarterly Theory on the bank rates, a formula gives the range: one coin per week, month or year turns all its cases at once.
+
+## Does it look into the future?
+
+A single line that uses a later candle can make any rule look good. The 76% above are an example. So every run checks itself: it cuts the chart off at five points and counts again. If a case appears, disappears or changes its result because of later candles, the output says so.
+
+A swing high counts only after the candles to its right have closed. If you change a rule, watch the look-ahead line.
+
+## What this can't tell you
+
+- **Small edges can hide.** Most ranges are 4 to 10 points wide.
+- **Fair value gaps, killzones, sessions, volume and combinations of setups aren't counted.**
+- **Being right isn't earning money.** Spreads, fees and slippage are left out.
+
+## Others who count or code this
+
+- [Order Block Statistics](https://www.tradingview.com/script/yFmy3VBi-Order-Block-OB-Statistics-Real-Win-Rate-vs-Random-Levels/) by algolego, an open-source TradingView script, compares order blocks with random zones on Bitcoin, EUR/USD and S&P 500 futures. None of its 31 runs met its own decision rule.
+- [smart-money-concepts](https://github.com/joshyattridge/smart-money-concepts) by joshyattridge is a Python package that finds these patterns in your data.
+- [technical-analysis-vs-coin-flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip) is our count of RSI, MACD, candlestick and chart patterns with the same coin.
+
+## Tests, data and licence
+
+`python tests/test_rules.py` tries the rules on charts drawn by hand, `python tests/test_numbers.py` counts the published numbers again.
+
+Rates: Board of Governors of the Federal Reserve System, [Foreign Exchange Rates, H.10](https://www.federalreserve.gov/releases/h10/), and European Central Bank, euro reference rates, both up to 18 December 2026 and stored in [`data/`](data). All counts are our own calculations; neither bank has checked them. Code: [MIT](LICENSE). This project isn't affiliated with TradingView or MetaQuotes, and nothing here is trading advice.
+
+Found a mistake, or a different result on your chart? Please open an issue.
+
+---
+
+Order blocks, liquidity, SMT divergence, killzones: [35 free TradingView indicators](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme) open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme-signup).
