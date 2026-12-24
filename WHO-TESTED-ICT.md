@@ -2,6 +2,8 @@
 
 **English** · [简体中文](WHO-TESTED-ICT.zh-CN.md) · [Our own count, and the script for your chart](README.md)
 
+<img src="charts/who-tested-ict.png" width="800" alt="Has anyone tested ICT? Yes, over 20 have. Four counts, each next to its control group. Fair value gaps filled in 20 candles: 71.8%, random candles 71.1% (PatternsWizard, 1,685,344). Order blocks held at first touch: 69.1%, random zones 68.8% (Trading Edge Journal, 11,282). Liquidity sweeps, price turned: 49.9%, fake levels 50.0% (Telonics, 23,718). SMT divergences, turned after ten days: 50.6%, coin flips 48.2–51.7% (FibAlgo, 5,079). Fixed rules only, no verdict on ICT.">
+
 Yes. Order blocks, fair value gaps, liquidity sweeps, SMT divergence and killzones have all been counted, some of them on hundreds of thousands of cases, fair value gaps on 2.5 million. Here are the numbers, with a link to each author.
 
 A win rate alone says little, because price comes back to almost any nearby level. So the tables only hold counts that say how much they counted and measure the same thing on a **control group**: random candles, the same zones moved elsewhere, random entries or ordinary days.
