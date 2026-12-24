@@ -64,6 +64,7 @@
 | [Alien Algorithms](https://alienalgorithms.com/guides/fair-value-gap-fill-rate) | 六个品种，1 小时 | 36,072 | 10 根 K 线内完全回补 63.3% | 同样大小的随机区域 65.9% |
 | [deltaterminal](https://www.tradingview.com/script/Vaf4hCvt-Gold-FVG-Fill-Stats/) | 黄金，5 分钟，2023–2026 | 55,739 | 当天收盘前完全回补 85% | 没有缺口的同样大小区域 84.7%，运气范围内 |
 | [Artis Bergs](https://www.mql5.com/en/blogs/post/783036) | 八张图：外汇、黄金、比特币、道指 | 3,155 | 守住并走出一根普通 K 线的幅度：60.4%。只要求走出半根：64.1% | 把同样的区域往上、往下挪：59.1%，运气范围内。只要求走出半根：58.1% |
+| [StatOasis](https://statoasis.com/overfit/research/ict-backtest-what-survives) | SPY，日线，1993 年起，看涨缺口 | 1,122 | 价格回到缺口后的五天，比平时少涨 0.005%。不算成本，54 个版本里有 44.4% 赚得比随机入场多 | 和平时的五天比，运气范围内 |
 | [FibAlgo（我们）](README.zh-CN.md#每个概念是怎么统计的) | 七个美元货币对，周线，1974–2026 | 7,998 | 一年内完全回补 79.2% | 随机行情 80.5%–84.5%，也就是说，纯靠运气还会多回补一点。换成欧洲央行 1999 年以来的汇率，是 83.0%，随机行情 79.8%–84.8%，运气范围内 |
 
 - **大缺口是不是比同样大小的随机区域更难回补？** Alien Algorithms 的结果是更难：高度超过一根普通 K 线的缺口，10 根 K 线内回补 25.5%，随机区域 33.7%。FxBacktest 的结果是一样：高度至少半根普通 K 线的缺口，50 根 K 线内回补 72.9%，随机区域 72.3%。
@@ -80,6 +81,7 @@
 | [FxBacktest](https://fxbacktest.app/liquidity-sweep-strategy/) 后来的另一项测试 | 8 个品种，15 分钟，2015–2026，前日高低点 | 11,960 笔 | 目标 2R，扣掉点差后 −0.10R | 比随机入场好 0.04R，超出运气范围 |
 | [Trading Edge Journal](https://tradingedgejournal.com/blog/do-liquidity-sweeps-work/) | NQ，1 分钟，2010–2026，先扫亚盘或伦敦区间，再等反转缺口（IFVG） | 1,540 笔 | 扣掉成本后 −0.10R | 随机入场 −0.20R，超出运气范围 |
 | [RIP Backtest](https://ripbacktest.com/posts/ict-smart-money-concepts-backtests/) | NQ，1 分钟和 5 分钟，先用 2020–2026 年的数据选出规则，再用 2010–2019 年的数据检验 | 3,179 笔 | 每笔扣成本前赚 18.94 美元，扣完剩 3.18 美元。去掉最好的 10 笔，就是亏的 | 把同样的交易随机换到别的日子，重复 500 次，它比这 500 次都好，超出运气范围。作者测的 17 个 ICT 版本里，只有这一个做到 |
+| [StatOasis](https://statoasis.com/overfit/research/ict-backtest-what-survives) | SPY，日线，1993 年起，扫近期低点 | 547 | 之后五天，比平时多涨 0.12%。不算成本，9 个版本里有 3 个赚得比随机入场多 | 和平时的五天比，运气范围内 |
 | [FibAlgo（我们）](README.zh-CN.md#流动性扫荡liquidity-sweep) | 九个美元货币对，周线，1974–2026 | 502 | 四周后反转的占 47.1% | 随机行情 45.1%–54.8%，运气范围内 |
 
 **前日高低点守得住吗？** 三项统计里，都不比别的价位更守得住，其中一项还更容易被突破。
