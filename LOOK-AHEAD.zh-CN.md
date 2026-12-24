@@ -149,7 +149,7 @@ CandleByCandle  299 trades, 36.8% won, return -19.8%
 
 把数据的最后一段删掉，再跑一遍。如果前面的信号多了、少了或者变了，说明规则用到了后面的 K 线。
 
-[`your_rule.py`](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/your_rule.py) 会自动做这项检查，可以直接用你从 TradingView 或 MT5 导出的文件，规则写在一个函数里就行。一旦发现规则用到了后面的价格，它会提示 `CAREFUL: this rule uses prices from after the signal`。我们把本页的高低点放进去试过：从被标记的那根算起，20 张随机图它全都报警。不过它只试大约 40 个截断位置，很少出现的泄漏可能查不出来：往后移的标记里残留的那一点，20 张图里有 15 张没有查到。
+[`your_rule.py`](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/your_rule.py) 会自动做这项检查，可以直接用你从 TradingView 或 MT5 导出的文件，规则写在一个函数里就行。一旦发现规则用到了后面的价格，它会提示 `CAREFUL: this rule uses prices from after the signal`。我们把本页的高低点放进去试过：从被标记的那根算起，20 张随机图它全都报警；往后移的标记里残留的那一点，20 张图也全都查到了。它在大约 300 个位置截断检查，更少见的泄漏仍有可能漏掉。
 
 ---
 

@@ -145,7 +145,7 @@ CandleByCandle  299 trades, 36.8% won, return -19.8%
 
 Delete the last part of your data and run the rule again. If an older signal appears, disappears or changes, the rule used later candles.
 
-[`your_rule.py`](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/your_rule.py) does this for you, on your own TradingView or MetaTrader 5 file. You write your rule in one function. If the script notices that it uses later prices, it says so: `CAREFUL: this rule uses prices from after the signal`. We gave it the swings from this page, and it warned about the marked candle on all of 20 random charts. It tries only about 40 cuts, though, so a rare leak can slip through: on 15 of the 20 charts, it didn't notice the little that is left in the shifted marks.
+[`your_rule.py`](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/your_rule.py) does this for you, on your own TradingView or MetaTrader 5 file. You write your rule in one function. If the script notices that it uses later prices, it says so: `CAREFUL: this rule uses prices from after the signal`. We gave it the swings from this page on 20 random charts. It warned about the marked candle on all of them, and it also noticed the little that is left in the shifted marks on all of them. It cuts the chart at about 300 places, so a leak that is rarer still can slip through.
 
 ---
 
