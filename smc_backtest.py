@@ -124,6 +124,35 @@ def breaker_block(chart, v, k=2):
     return out
 
 
+def fair_value_gap(chart, v, wait=None, big=False, closed=False):
+    """A bullish gap: the low of a candle lies above the high of the candle two before it. It is known once that candle has closed.
+
+    Filled: within the time limit price comes back through the whole gap, to the high of the first candle. Touching it is enough.
+    Holds: once price is back at the gap, it makes a new high before it falls below the gap.
+    big: only gaps at least half as high as the candle in the middle. closed: only if that candle closed above the high of the first one.
+    """
+    out, wait, clock, after = [], wait or chart.wait, chart.clock, chart.after
+
+    def reach(level, start, end):
+        return next((t for t in range(start, end) if v.l[t] <= level), end)
+
+    for i in range(2, len(v.H)):
+        low, high = v.H[i - 2], v.L[i]
+        if high <= low or big and 2 * (high - low) < v.H[i - 1] - v.L[i - 1] or closed and v.C[i - 1] <= low:
+            continue
+        start, known = after[i], clock[after[i] - 1]
+        end, over = bisect_right(clock, known + wait), clock[-1] >= known + wait  # over: the whole time limit lies inside the data
+        r = reach(high, start, end)
+        half = reach((low + high) / 2, r, end)
+        full = reach(low, half, end)
+        out += [(name, start, int(t < end) if over else None) for name, t in (('returned', r), ('half', half), ('filled', full))]
+        out += [('filled %d' % x, start, int(full < bisect_right(clock, known + wait * x // 52)) if over else None) for x in (1, 4, 13)]
+        if r < end:
+            top = max(v.h[chart.first[i - 1]:r + 1])
+            out.append(('holds', r, False if v.l[r] < low else first_past(v, r + 1, bisect_right(clock, clock[r] + wait), top, low)))
+    return out
+
+
 def won(move):
     return 1 if move > 0 else 0.5 if move == 0 else 0
 
@@ -566,9 +595,13 @@ def follow(chart, path, details=False):
         if not wanted or 'block' in wanted:
             rule('order block', order_block(chart, v), up)
             rule('breaker', breaker_block(chart, v), not up)
+            gaps = fair_value_gap(chart, v)
+            rule('fvg', gaps if details else [case for case in gaps if case[0] in ('filled', 'holds')], up)
             if details:
                 for name, settings in (('body', {'body': True}), ('swings of 3', {'k': 3}), ('half the time', {'wait': chart.wait // 2})):
                     rule('order block', [(name, s, r) for row, s, r in order_block(chart, v, **settings) if row == 'all'], up)
+                for name, settings in (('big', {'big': True}), ('closed', {'closed': True}), ('half the time', {'wait': chart.wait // 2})):
+                    rule('fvg', [('%s, %s' % (row, name), s, r) for row, s, r in fair_value_gap(chart, v, **settings) if row in ('filled', 'holds')], up)
     if not wanted or 'block' in wanted:
         plain = tuple([list(map(exp, path[3]))] * 4) if chart.flat else path
         for up, v in zip((True, False), chart.views(plain)):
@@ -864,7 +897,7 @@ def own_charts(paths, clock=None):
         drift = (c[-1] - c[0]) / sqrt(sum(x[3] ** 2 for x in charts[-1].shape))
         if abs(drift) > 1.5:
             notes.append('  It %s %.0f%% in that time. That helps %s setups and hurts %s ones, and the coin-flip markets have no such trend.\n'
-                         '  Compare the last two columns.' % (('rose', 100 * c[-1] / c[0] - 100, 'bullish', 'bearish') if drift > 0 else ('fell', 100 - 100 * c[-1] / c[0], 'bearish', 'bullish')))
+                         '  Compare the last two columns. A strong trend also leaves more fair value gaps open, so fewer are filled than on luck.' % (('rose', 100 * c[-1] / c[0] - 100, 'bullish', 'bearish') if drift > 0 else ('fell', 100 - 100 * c[-1] / c[0], 'bearish', 'bullish')))
     ready = [chart for chart in charts if chart.moves]
     if len(ready) == 2:  # count both at the same hours
         shared = {pair: [move for move in hours if move in ready[1].moves[pair]] for pair, hours in ready[0].moves.items()}
@@ -894,6 +927,8 @@ def own_charts(paths, clock=None):
 
 MAIN = [
     (('order block', 'all'), 'Order block holds'),
+    (('fvg', 'filled'), 'Fair value gap fills'),
+    (('fvg', 'holds'), 'Fair value gap holds'),
     (('sweep', 4), 'Liquidity sweep reverses'),
     (('breaker', 'breaker'), 'Breaker block turns price away'),
     (('breaker', 'mitigation'), 'Mitigation block turns price away'),
@@ -905,6 +940,8 @@ MAIN = [
 ]
 PICTURE = {  # longer names for the picture, which is often seen without any text around it
     ('order block', 'all'): 'Order block: new high before a break',
+    ('fvg', 'filled'): 'Fair value gap: filled within 52 {w}',
+    ('fvg', 'holds'): 'Fair value gap: new high before it breaks',
     ('sweep', 4): 'Sweep: price turned 4 {w} later',
     ('ote', '62%'): 'OTE: new high after a 62% pullback',
     ('smt', 10): 'SMT: turned 10 {d} after confirmation',
@@ -918,6 +955,12 @@ DETAILS = [
         ('returned', 'price came back to the block within 52 {w}'), ('all', 'the block held'), ('broke structure', '  the move had passed the last swing high'),
         ('did not', '  it had not'), ('difference', '  difference, points'), ('body', 'body of the candle only'), ('swings of 3', 'swings with 3 candles on each side'),
         ('half the time', 'half the time limit')]),
+    ('Fair value gap: three candles leave a gap, price comes back and fills it', 'fvg', [
+        ('returned', 'price came back to the gap within 52 {w}'), ('half', 'filled to the middle within 52 {w}'), ('filled', 'filled completely within 52 {w}'),
+        ('filled 1', '  within 1 {w1}'), ('filled 4', '  within 4 {w}'), ('filled 13', '  within 13 {w}'), ('filled, half the time', '  within 26 {w}'),
+        ('filled, big', '  big gaps, at least half the middle candle'), ('filled, closed', '  only if the middle candle closed past the first one'),
+        ('holds', 'the gap held: a new high (low) before price went through it'), ('holds, half the time', '  half the time limit'),
+        ('holds, big', '  big gaps, at least half the middle candle'), ('holds, closed', '  only if the middle candle closed past the first one')]),
     ('Liquidity sweep: price passes a swing high (low) and closes back', 'sweep', [
         ('share', 'first passes that closed back = sweeps'), (1, 'on the reversal side 1 {w1} later'), (2, 'on the reversal side 2 {w} later'), (4, 'on the reversal side 4 {w} later'),
         (8, 'on the reversal side 8 {w} later'), (12, 'on the reversal side 12 {w} later'), ('through 4', 'the level was closed through within 4 {w}'),

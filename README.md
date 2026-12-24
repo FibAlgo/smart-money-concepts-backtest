@@ -4,23 +4,24 @@
 
 [![tests](https://github.com/FibAlgo/smart-money-concepts-backtest/actions/workflows/tests.yml/badge.svg)](https://github.com/FibAlgo/smart-money-concepts-backtest/actions/workflows/tests.yml)
 
-Every rule here is counted twice: on real prices, and on 1,000 made-up markets where only luck decides. Order blocks, liquidity sweeps, SMT divergence, breaker blocks, OTE and more, in one Python file. It comes with nine dollar exchange rates, the oldest since 1974, and also runs **on the chart you download from TradingView or MetaTrader 5**.
+Every rule here is counted twice: on real prices, and on 1,000 made-up markets where only luck decides. Order blocks, fair value gaps, liquidity sweeps, SMT divergence, breaker blocks, OTE and more, in one Python file. It comes with nine dollar exchange rates, the oldest since 1974, and also runs **on the chart you download from TradingView or MetaTrader 5**.
 
 **No Python? [Drop your file on this page](https://fibalgo.github.io/smart-money-concepts-backtest/)** and see it in your browser. The file stays on your computer.
 
-<img src='charts/overview.svg' alt='How often nine smart money rules were right on exchange rates since 1974, next to what pure luck gives. All nine lie inside the range of luck.'>
+<img src='charts/overview.svg' alt='How often smart money rules were right on exchange rates since 1974, next to what pure luck gives. Ten of the eleven rows lie inside the range of luck. Fair value gaps were filled a little less often than on luck.'>
 
 **Luck isn't always 50%.** The made-up markets repeat every real move at its real size. A coin only decides up or down: one coin a day, the same for all nine rates. Take an order block: when price comes back, the bottom of the block is usually closer than the high it has to pass. So even on pure luck, the new high comes first only about 30% of the time.
 
 1. **SMT divergence:** ten days after the high, price had turned in 76% of the cases. That looks good, but pure luck gives 76% too: a high only becomes a high because price falls after it. You can't know it until five days later. Counted from that day, price had turned in 50.9% of 1,025 cases ten days later. Pure luck gives 47.7% to 52.4%.
 2. **Order block:** 2,461 times price came back to a block and then, within a year, either made a new high or fell below the block. The new high came first in 30.4% of the cases, the break in all others. Pure luck gives 27.9% to 31.3%. A new high is above every price since price left the block. Bearish blocks are counted in mirror image.
-3. **Liquidity sweep:** four weeks after a high was swept, price was lower than at the end of the sweep week in 47.1% of 502 cases (after a swept low: higher). Pure luck gives 45.1% to 54.8%.
+3. **Fair value gap:** most gaps do get filled. On the Federal Reserve's rates, 79.2% of 7,998 weekly gaps were filled completely within 52 weeks. But pure luck fills 80.5% to 84.5%. Only the years before 1999 fell short. On the European Central Bank's rates, which start in 1999, 83.0% were filled, and luck gives 79.8% to 84.8%. Once price was back at a gap, a new high came before a break in 24.3% of 7,164 cases. Pure luck gives 23.3% to 25.4%, because the high is usually farther away.
+4. **Liquidity sweep:** four weeks after a high was swept, price was lower than at the end of the sweep week in 47.1% of 502 cases (after a swept low: higher). Pure luck gives 45.1% to 54.8%.
 
-On these exchange rates, none of the nine rows can be told apart from luck. That doesn't prove the rules useless, and a low number doesn't mean that the opposite trade pays.
+Ten of the eleven rows in the picture lie inside the range of luck. The one outside, gaps that were filled, lies below luck on the Fed's rates but not on the second set of rates, so we don't count it as a finding. That doesn't prove the rules useless, and a low number doesn't mean that the opposite trade pays.
 
 **What is missing?** The Federal Reserve publishes one rate a day, so there are no real wicks, no intraday candles, no gold and no stocks. The numbers say how often price got there, not what a trade earned. So test your own chart: gold, Bitcoin or NQ, 5-minute candles too.
 
-The picture shows one count per rule. We made 48 in all: five lie just outside their range, and luck alone would put two or three there. [How each rule is counted](#what-exactly-is-counted)
+The picture shows only the main counts. We made 61 in all, and 14 lie outside their range, where luck alone would put about three. Nine of those 14 are one question asked in nine ways: how often does price come back into a gap and fill it? The other five lie only just outside. [How each rule is counted](#what-exactly-is-counted)
 
 ## Test your own chart
 
@@ -43,6 +44,8 @@ $ python smc_backtest.py examples/random_tradingview.csv examples/random_mt5.csv
 
                                     cases    real  coin-flip range                bullish bearish
 Order block holds                     862   36.5%   33.6% to 39.4%  inside          34.5%   38.6%
+Fair value gap fills                1,910   81.1%   80.1% to 86.4%  inside          80.9%   81.3%
+Fair value gap holds                1,694   22.3%   19.3% to 23.1%  inside          23.2%   21.2%
 Liquidity sweep reverses              176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
 Breaker block turns price away        390   41.8%   32.2% to 43.2%  inside          43.1%   40.4%
 Mitigation block turns price away     280   42.9%   32.2% to 44.5%  inside          45.7%   40.1%
@@ -56,6 +59,7 @@ Turtle Soup reverses                  115   51.3%   41.5% to 58.1%  inside      
 - **ABOVE, BELOW:** outside the range. Chance alone does that about once in 20 rows, so try another period or market before you believe it. The BELOW in this example is pure luck: the prices are made up.
 - **too few cases:** fewer than 30.
 - **bullish, bearish:** the coin-flip markets have no trend. If your market mostly went one way, the setups in that direction look better than they are, so trust the total more than these two columns.
+- **Fair value gaps in a strong trend:** price comes back for fewer of them, so `Fair value gap fills` comes out lower than on luck. On 300 random charts that rose about 14-fold in 3,000 candles, it was BELOW on 15% of them. On 200 random charts without a trend, it was BELOW on 4.5%.
 
 The last decimal can differ from computer to computer.
 
@@ -110,6 +114,8 @@ On your own file, every week or day below is one candle. Each rule is written fo
 | Concept | It counts as right when | Cases | Real | Pure luck |
 |---|---|---:|---:|---:|
 | **Order block** | The last falling candle at a swing low, wicks included. Price closes above it, comes back and makes a new high before it falls below the block (a wick is enough). | 2,461 | 30.4% | 27.9–31.3% |
+| **Fair value gap, filled** ([guide](https://fibalgo.com/education/fair-value-gap-and-order-block?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | The low of a candle lies above the high of the candle two before it. Within 52 weeks, price comes back down through the whole gap, to the high of that first candle. Touching it is enough. | 7,998 | 79.2% | 80.5–84.5% |
+| **Fair value gap, holds** | Price comes back to the gap and makes a new high before it falls below the gap. | 7,164 | 24.3% | 23.3–25.4% |
 | **Liquidity sweep** ([guide](https://fibalgo.com/education/liquidity-sweep?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | A weekly candle passes a swing high, five lower highs on each side, for the first time and closes back below it. Four weeks later the close is lower. | 502 | 47.1% | 45.1–54.8% |
 | **Breaker block** ([guide](https://fibalgo.com/education/breaker-block?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Price leaves an order block, passes the old high, then a candle closes below the block. Price comes back up to it and makes a new low before it gets through. | 1,017 | 34.3% | 30.1–36.2% |
 | **Mitigation block** | The same, but price never passed the old high. | 899 | 35.9% | 31.3–37.5% |
@@ -120,13 +126,14 @@ On your own file, every week or day below is one candle. Each rule is written fo
 | **Quarterly Theory** ([guide](https://fibalgo.com/education/quarterly-theory?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme)) | Monday to Thursday are the four quarters of the week. Wednesday moves against Tuesday. | 19,445 | 49.9% | 49.0–51.0% |
 
 - **Order blocks whose move broke the last swing high** held less often (22.9%) than the others (37.2%). Luck does the same (23.1% and 36.3%), because the new high is farther away.
-- **Cases** are the ones with a result. If neither end came within a year, or the data ended first, a case stays open and isn't in the table. The OTE guide counts those too, so it says 2,108 pullbacks instead of 2,014. An unchanged price counts as half; on the bank rates, Turtle Soup and Quarterly Theory leave it out. For SMT, each of the two markets counts as half.
+- **Cases** are the ones with a result. If neither end came within a year, or the data ended first, a case stays open and isn't in the table. The OTE guide counts those too, so it says 2,108 pullbacks instead of 2,014. A gap is only counted as filled or not once its 52 weeks are over. An unchanged price counts as half; on the bank rates, Turtle Soup and Quarterly Theory leave it out. For SMT, each of the two markets counts as half.
 - **Compare a number only with the range next to it.** The rows ask different questions. A breaker turns price away in only a third of the cases, on pure luck too, because the far side of the block is usually closer than the last low.
 - **The weekly candles are built from one rate a day,** so their high is the highest of these rates, not the real wick. On your own file the real highs and lows count. If one candle touches both ends, the case is left out. Quarterly Theory needs fixed clock times and is only counted on the central bank rates.
-- **All 48 rows** are in [`results/fed.txt`](results/fed.txt), with other horizons, 1 to 1 and 2 to 1 targets, and OTE at 70.5% and 79%. Five lie just outside their range; luck alone would put two or three there, and in 11.5% of the made-up markets it's five or more. Price was on the reversal side one day after an SMT divergence in 52.9% of the cases (luck: 47.5% to 52.4%) and twelve weeks after a sweep in 44.8% (luck: 44.9% to 55.4%). The other three say that sweeps, SMT divergences and returns to an order block come up a little less often than on luck.
-- **A second set of rates,** from the European Central Bank since 1999, puts every row of the table inside too: [`results/ecb.txt`](results/ecb.txt).
+- **Fair value gaps were filled less often than on luck** in all nine ways we counted it on the Fed's rates: completely within 1, 4, 13, 26 and 52 weeks, only to the middle, only back to the gap, big gaps alone, and gaps whose middle candle closed above the first one. We split the years afterwards: 74.5% from 1974 to 1998 (luck: 80.2% to 85.3%) and 82.3% since 1999 (luck: 79.5% to 84.9%). We haven't tested why. Every gap counts, also when several follow one another.
+- **All 61 rows** are in [`results/fed.txt`](results/fed.txt), with other horizons, 1 to 1 and 2 to 1 targets, and OTE at 70.5% and 79%. Of the 48 that aren't about fair value gaps, five lie just outside their range; luck alone would put two or three there, and in 11.5% of the made-up markets it's five or more. Price was on the reversal side one day after an SMT divergence in 52.9% of the cases (luck: 47.5% to 52.4%) and twelve weeks after a sweep in 44.8% (luck: 44.9% to 55.4%). The other three say that sweeps, SMT divergences and returns to an order block come up a little less often than on luck.
+- **A second set of rates,** from the European Central Bank since 1999, puts every row of the table inside the range, filled gaps included: [`results/ecb.txt`](results/ecb.txt).
 - **SMT divergence on more pairs.** Nine currencies make 36 pairs, and 18 of them usually move together (a correlation of 0.5 or more, chosen before counting). They gave 5,079 divergences. Ten days later price had turned in 50.6% of them; pure luck gives 48.2% to 51.7%. The closer two markets move, the rarer a divergence is: the other market missed 16% of the new highs and lows in EUR/USD with USD/CHF, and 35% in AUD/USD with USD/SEK. Pair by pair: [`results/smt_pairs.txt`](results/smt_pairs.txt), from `python smt_pairs.py`.
-- **The rules were written down before the first count.** Order blocks, breakers, OTE, SMT divergence and strong highs were then counted a second time from the rule in words, without looking at the code, and gave the same numbers. For Turtle Soup and Quarterly Theory on the bank rates, a formula gives the range: one coin per week, month or year turns all its cases at once.
+- **The rules were written down before the first count.** Order blocks, fair value gaps, breakers, OTE, SMT divergence and strong highs were then counted a second time from the rule in words, without looking at the code, and gave the same numbers. For Turtle Soup and Quarterly Theory on the bank rates, a formula gives the range: one coin per week, month or year turns all its cases at once.
 
 ## Does it look into the future?
 
@@ -137,7 +144,7 @@ A swing high counts only after the candles to its right have closed. If you chan
 ## What this can't tell you
 
 - **Small edges can hide.** Most ranges are 4 to 10 points wide.
-- **Fair value gaps, volume and combinations of setups aren't counted.** Killzones only on your own file, because the central banks publish one rate a day.
+- **Inverse fair value gaps, volume and combinations of setups aren't counted.** Killzones only on your own file, because the central banks publish one rate a day.
 - **Being right isn't earning money.** Spreads, fees and slippage are left out.
 
 ## Others who count or code this
@@ -156,4 +163,4 @@ Found a mistake, or a different result on your chart? Please open an issue.
 
 ---
 
-Order blocks, liquidity, SMT divergence, killzones: [35 free TradingView indicators](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme) open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme-signup).
+Order blocks, fair value gaps, liquidity, SMT divergence, killzones: [35 free TradingView indicators](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme) open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme-signup).

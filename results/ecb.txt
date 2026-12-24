@@ -1,10 +1,12 @@
 $ python smc_backtest.py --details --data ecb
 European Central Bank, euro reference rates: nine dollar rates, one a day, 1999-01-04 to 2026-12-18. Weekly candles, except SMT and strong/weak (daily).
-Look-ahead check: charts cut off at five points and counted again, 73,940 cases compared, none changed.
+Look-ahead check: charts cut off at five points and counted again, 96,974 cases compared, none changed.
 1,000 coin-flip markets: the same moves, a coin decides the direction of each.
 
                                                                  cases    real  coin-flip range
 Order block holds                                                1,670   28.8%   27.3% to 32.1%  inside
+Fair value gap fills                                             4,657   83.0%   79.8% to 84.8%  inside
+Fair value gap holds                                             4,368   24.3%   23.0% to 25.8%  inside
 Liquidity sweep reverses                                           341   49.7%   43.7% to 56.4%  inside
 Breaker block turns price away                                     699   34.0%   30.4% to 38.1%  inside
 Mitigation block turns price away                                  610   33.6%   30.6% to 39.2%  inside
@@ -23,6 +25,21 @@ Order block: price comes back to it, then makes a new high (low) before it goes 
   body of the candle only                                        1,597   22.9%   20.8% to 25.2%  inside
   swings with 3 candles on each side                             1,222   27.1%   25.0% to 30.6%  inside
   half the time limit                                            1,556   30.3%   28.5% to 33.3%  inside
+
+Fair value gap: three candles leave a gap, price comes back and fills it
+  price came back to the gap within 52 weeks                     4,657   90.7%   88.3% to 92.1%  inside
+  filled to the middle within 52 weeks                           4,657   86.8%   84.0% to 88.7%  inside
+  filled completely within 52 weeks                              4,657   83.0%   79.8% to 84.8%  inside
+    within 1 week                                                4,657   21.6%   19.9% to 23.1%  inside
+    within 4 weeks                                               4,657   46.9%   43.9% to 48.7%  inside
+    within 13 weeks                                              4,657   66.8%   63.7% to 69.2%  inside
+    within 26 weeks                                              4,752   76.5%   72.9% to 78.2%  inside
+    big gaps, at least half the middle candle                    2,694   79.0%   75.3% to 81.6%  inside
+    only if the middle candle closed past the first one          4,071   82.2%   79.2% to 84.3%  inside
+  the gap held: a new high (low) before price went through it    4,368   24.3%   23.0% to 25.8%  inside
+    half the time limit                                          4,183   24.9%   23.6% to 26.4%  inside
+    big gaps, at least half the middle candle                    2,519   33.6%   31.6% to 35.9%  inside
+    only if the middle candle closed past the first one          3,812   26.2%   24.6% to 27.7%  inside
 
 Liquidity sweep: price passes a swing high (low) and closes back
   first passes that closed back = sweeps                         1,351   25.3%   24.3% to 30.3%  inside
@@ -79,5 +96,5 @@ Quarterly Theory: the third quarter moves against the second
   year: July to September against April to June                    243   51.0%   40.5% to 59.5%  inside
 
 inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
-in 30% of the coin-flip markets at least one of these 7 rows was outside. Only compare a number with the range in its own row.
+in 36% of the coin-flip markets at least one of these 9 rows was outside. Only compare a number with the range in its own row.
 No spreads, no fees, no advice. Rules: https://github.com/FibAlgo/smart-money-concepts-backtest

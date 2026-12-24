@@ -74,6 +74,22 @@ assert block_example([(102.8, 102.5, 112, 111.5)]) == [('returned', 1), ('all', 
 assert block_example([(102.8, 100.5, 103, 101)]) == [('returned', 1), ('all', False), ('broke structure', False)]
 assert block_example([(102.8, 101, 111, 104)]) == [('returned', 1), ('all', None), ('broke structure', None)]  # exactly at both lines: open
 
+
+def gap_example(last, years=1):
+    """The first week ends its climb at 101, the third never falls below 103: a gap. Price rises to 107 and comes back to 102.5."""
+    c = weekly([(100, 99, 101, 100.5), (100.8, 100.6, 104, 103.8), (104, 103, 106, 105), (105, 104, 107, 106), (106, 102.5, 106, 104), last] + [(last[3],) * 4] * 52 * years)
+    return {name: right for (concept, name), up, step, right in smc.follow(c, c.path, True) if concept == 'fvg' and up and step in (12, 17) and ',' not in name}
+
+
+gap = {'returned': 1, 'half': 0, 'filled': 0, 'filled 1': 0, 'filled 4': 0, 'filled 13': 0, 'holds': True}
+assert gap_example((104, 103.9, 108, 107.5)) == gap
+gap.update({'half': 1, 'filled': 1, 'filled 4': 1, 'filled 13': 1, 'holds': False})
+assert gap_example((104, 100.5, 104.2, 101)) == gap
+gap['holds'] = None  # exactly at both lines: the gap is filled, but neither passed nor broken
+assert gap_example((104, 101, 107, 103)) == gap
+gap.update(dict.fromkeys(list(gap)[:6]), holds=False)  # too recent: no year has passed yet
+assert gap_example((104, 100.5, 104.2, 101), 0) == gap
+
 pullback = weekly([(104, 103, 105, 104), (104, 103.5, 107, 106.5), (106.5, 106, 110, 108), (108, 105, 109, 105.5), (105.5, 102, 106, 103), (103, 100, 104, 103.5),
                    (103.5, 103, 108, 107.5), (107.5, 107, 114, 113.5), (113.5, 113, 120, 118), (118, 107, 118.5, 108), (108, 107.8, 116, 115), (115, 114, 121, 120),
                    (120, 106, 120.5, 107), (107, 101, 107.5, 102), (102, 99, 103, 99.5), (99.5, 98, 101, 98.5), (98.5, 97, 99, 98), (98, 97.5, 99.5, 98)])
@@ -177,6 +193,41 @@ for seed in range(12):
             assert fast == slow_blocks(c, up), (seed, up)
             total += len(fast)
 print('Order blocks: %d cases, the same as in the slow recount' % total)
+
+
+def slow_gaps(c, up):
+    """[(row, step, right)] of the fair value gaps, also written slowly from the rules in words"""
+    _, h, l, _ = c.path
+    _, H, L, _ = c.candles(c.path)
+    if not up:
+        h, l, H, L = [-x for x in l], [-x for x in h], [-x for x in L], [-x for x in H]
+    out, day = [], c.clock
+    for third in range(2, len(H)):
+        far, near, start = H[third - 2], L[third], c.after[third]
+        if near <= far:
+            continue
+        closed, year = day[start - 1], c.wait
+        later = [i for i in range(start, len(h)) if day[i] - closed <= year]
+        for name, level, limit in [('returned', near, year), ('half', (far + near) / 2, year), ('filled', far, year)] + [('filled %d' % x, far, year // 52 * x) for x in (1, 4, 13)]:
+            reached = any(l[i] <= level and day[i] - closed <= limit for i in later)
+            out.append((name, start, int(reached) if day[len(h) - 1] - closed >= year else None))
+        back = [i for i in later if l[i] <= near]
+        if back:
+            r = back[0]
+            top = max(h[c.first[third - 1]:r + 1])
+            ends = [(h[i] > top, l[i] < far) for i in range(r, len(h)) if day[i] - day[r] <= year and (h[i] > top or l[i] < far)]
+            out.append(('holds', r, None if not ends or all(ends[0]) else ends[0][0]))
+    return sorted(out, key=str)
+
+
+total = 0
+for seed in range(12):
+    for c in (chart(random_candles(900, seed)), daily(2500, seed)):
+        for up, v in zip((True, False), c.views(c.path)):
+            fast = sorted(smc.fair_value_gap(c, v), key=str)
+            assert fast == slow_gaps(c, up), (seed, up)
+            total += len(fast)
+print('Fair value gaps: %d cases, the same as in the slow recount' % total)
 
 
 # 3. Nothing looks ahead: a chart that ends earlier gives the same cases up to its end, and no known result changes later on

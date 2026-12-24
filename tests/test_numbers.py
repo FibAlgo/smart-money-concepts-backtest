@@ -9,6 +9,8 @@ import smt_pairs
 # row: (cases with a result, percent right), as in the README and in the articles it links to
 PUBLISHED = {
     'fed': {('order block', 'all'): (2461, 30.4), ('order block', 'broke structure'): (1164, 22.9), ('order block', 'did not'): (1297, 37.2),
+            ('fvg', 'returned'): (7998, 87.9), ('fvg', 'half'): (7998, 83.5), ('fvg', 'filled'): (7998, 79.2), ('fvg', 'filled 1'): (7998, 20.3),
+            ('fvg', 'filled 4'): (7998, 44.1), ('fvg', 'filled 13'): (7998, 63.6), ('fvg', 'holds'): (7164, 24.3), ('fvg', 'filled, big'): (4760, 74.7),
             ('sweep', 'share'): (2084, 24.2), ('sweep', 1): (503, 48.5), ('sweep', 4): (502, 47.1), ('sweep', 12): (500, 44.8), ('sweep', 'through 4'): (502, 61.6),
             ('sweep', 'through 12'): (500, 77.6), ('sweep', 'target 1'): (503, 45.1), ('breaker', 'both'): (1916, 35.1), ('breaker', 'breaker'): (1017, 34.3),
             ('breaker', 'mitigation'): (899, 35.9), ('ote', '62%'): (2014, 32.6), ('ote', '70.5%'): (1887, 25.2), ('ote', '79%'): (1771, 19.0), ('ote', 'inside'): (2014, 17.1),
@@ -16,7 +18,7 @@ PUBLISHED = {
             ('smt', 'hindsight'): (1025, 75.8), ('strong weak', 'first'): (1093, 63.1), ('strong weak', 'near strong'): (226, 27.9), ('strong weak', 'halfway'): (239, 52.3),
             ('strong weak', 'near weak'): (628, 79.9), ('turtle', 1): (339, 50.1), ('turtle', 4): (341, 44.6), ('turtle', 'plus one 1'): (2259, 49.7),
             ('turtle', 'plus one 5'): (2283, 50.1), ('quarterly', 'week'): (19445, 49.9), ('quarterly', 'month'): (5343, 48.8), ('quarterly', 'year'): (441, 44.9)},
-    'ecb': {('order block', 'all'): (1670, 28.8), ('sweep', 4): (341, 49.7), ('breaker', 'both'): (1309, 33.8), ('ote', '62%'): (1332, 31.8), ('smt', 10): (731, 51.3), ('strong weak', 'first'): (669, 64.9),
+    'ecb': {('order block', 'all'): (1670, 28.8), ('fvg', 'filled'): (4657, 83.0), ('fvg', 'holds'): (4368, 24.3), ('sweep', 4): (341, 49.7), ('breaker', 'both'): (1309, 33.8), ('ote', '62%'): (1332, 31.8), ('smt', 10): (731, 51.3), ('strong weak', 'first'): (669, 64.9),
             ('turtle', 'plus one 1'): (1530, 50.2), ('quarterly', 'week'): (12510, 50.8)},
 }
 RANGES = {('turtle', 1): (44.4, 55.6), ('turtle', 'plus one 1'): (47.7, 52.3), ('quarterly', 'week'): (49.0, 51.0), ('quarterly', 'month'): (47.9, 52.1), ('quarterly', 'year'): (42.9, 57.1)}
@@ -25,7 +27,7 @@ for bank, rows in PUBLISHED.items():
     rates = smc.bank_rates(bank)
     charts, pairs = smc.bank_charts(rates)
     groups = smc.bank_groups(rates)
-    smc.prepare(charts, pairs, False)
+    smc.prepare(charts, pairs, True)
     count = {}
     for row, _, _, right in smc.market():
         if right is not None:

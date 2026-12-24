@@ -9,11 +9,13 @@ random_mt5: 3,000 candles of 1 hour, 2026-01-05 to 2026-06-26
     --tz UTC+3     no summer time
     The weeks in this file start at 00:00 (24 times). Forex opens on Sunday at 17:00 in New York, gold and US futures at 18:00.
 SMT divergence: 3,000 shared candles, their moves correlate 0.71
-Look-ahead check: charts cut off at five points and counted again, 37,898 cases compared, none changed.
+Look-ahead check: charts cut off at five points and counted again, 46,943 cases compared, none changed.
 1,000 coin-flip markets: the same moves, a coin decides the direction of each.
 
                                                                  cases    real  coin-flip range                bullish bearish
 Order block holds                                                  862   36.5%   33.6% to 39.4%  inside          34.5%   38.6%
+Fair value gap fills                                             1,910   81.1%   80.1% to 86.4%  inside          80.9%   81.3%
+Fair value gap holds                                             1,694   22.3%   19.3% to 23.1%  inside          23.2%   21.2%
 Liquidity sweep reverses                                           176   42.0%   42.1% to 57.2%  BELOW           45.5%   39.4%
 Breaker block turns price away                                     390   41.8%   32.2% to 43.2%  inside          43.1%   40.4%
 Mitigation block turns price away                                  280   42.9%   32.2% to 44.5%  inside          45.7%   40.1%
@@ -31,6 +33,21 @@ Order block: price comes back to it, then makes a new high (low) before it goes 
   body of the candle only                                          801   24.6%   21.8% to 27.4%  inside          23.6%   25.6%
   swings with 3 candles on each side                               646   33.3%   31.5% to 38.3%  inside          31.2%   35.3%
   half the time limit                                              815   38.3%   34.7% to 40.8%  inside          36.0%   40.6%
+
+Fair value gap: three candles leave a gap, price comes back and fills it
+  price came back to the gap within 52 candles                   1,910   88.2%   87.4% to 92.3%  inside          88.1%   88.3%
+  filled to the middle within 52 candles                         1,910   84.3%   83.4% to 89.1%  inside          83.9%   84.8%
+  filled completely within 52 candles                            1,910   81.1%   80.1% to 86.4%  inside          80.9%   81.3%
+    within 1 candle                                              1,910   22.1%   19.7% to 23.6%  inside          22.3%   21.9%
+    within 4 candles                                             1,910   45.7%   43.9% to 49.3%  inside          44.1%   47.4%
+    within 13 candles                                            1,910   65.4%   63.9% to 70.0%  inside          63.5%   67.6%
+    within 26 candles                                            1,922   74.5%   73.4% to 79.9%  inside          73.6%   75.5%
+    big gaps, at least half the middle candle                      637   73.8%   72.2% to 81.8%  inside          74.5%   73.0%
+    only if the middle candle closed past the first one          1,910   81.1%   80.1% to 86.4%  inside          80.9%   81.3%
+  the gap held: a new high (low) before price went through it    1,694   22.3%   19.3% to 23.1%  inside          23.2%   21.2%
+    half the time limit                                          1,624   23.0%   19.8% to 23.8%  inside          24.2%   21.8%
+    big gaps, at least half the middle candle                      559   38.1%   30.6% to 38.5%  inside          39.8%   36.1%
+    only if the middle candle closed past the first one          1,694   22.3%   19.3% to 23.1%  inside          23.2%   21.2%
 
 Liquidity sweep: price passes a swing high (low) and closes back
   first passes that closed back = sweeps                           553   31.8%   32.3% to 40.1%  BELOW           30.2%   33.2%
@@ -135,5 +152,5 @@ New York after London
 * the killzones themselves; the lines below them are the same windows, moved
 
 inside: can't be told apart from chance. ABOVE or BELOW: chance alone puts a row there about once in 20 times;
-in 32% of the coin-flip markets at least one of these 8 rows was outside. Only compare a number with the range in its own row.
+in 39% of the coin-flip markets at least one of these 10 rows was outside. Only compare a number with the range in its own row.
 No spreads, no fees, no advice. Rules: https://github.com/FibAlgo/smart-money-concepts-backtest
