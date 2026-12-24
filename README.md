@@ -8,6 +8,8 @@ Every rule here is counted twice: on real prices, and on 1,000 made-up markets w
 
 **No Python? [Drop your file on this page](https://fibalgo.github.io/smart-money-concepts-backtest/)** and see it in your browser. The file stays on your computer.
 
+**Is your backtest too good to be true?** We tried one swing signal on random candles. Ten candles later it was right in 93.7% of the cases, or in 51.5%. The only difference is the candle you count from. [Why, and how to check your own rule](LOOK-AHEAD.md)
+
 <img src='charts/overview.svg' alt='How often smart money rules were right on exchange rates since 1974, next to what pure luck gives. Ten of the eleven rows lie inside the range of luck. Fair value gaps were filled a little less often than on luck.'>
 
 **Luck isn't always 50%.** The made-up markets repeat every real move at its real size. A coin only decides up or down: one coin a day, the same for all nine rates. Take an order block: when price comes back, the bottom of the block is usually closer than the high it has to pass. So even on pure luck, the new high comes first only about 30% of the time.
@@ -24,6 +26,8 @@ Ten of the eleven rows in the picture lie inside the range of luck. The one outs
 Four of these rows in 30 seconds, no sound. Share it if you like: [the film as MP4](https://github.com/FibAlgo/smart-money-concepts-backtest/raw/media/do-ict-rules-beat-a-coin-flip.mp4).
 
 **Who else has tested this?** Others have counted far more cases than we have, among them 646,651 order blocks and 2.5 million fair value gaps. [Here are the counts we found](WHO-TESTED-ICT.md), concept by concept, each next to a control group and to ours.
+
+**Want to see these zones on your own TradingView chart?** Our [free indicators](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=readme-top) draw order blocks, fair value gaps, sweeps and killzones. You need a free account: an email address and a 6-digit code. They mark the zone. Whether it holds is what this page counts.
 
 **What is missing?** The Federal Reserve publishes one rate a day, so there are no real wicks, no intraday candles, no gold and no stocks. The numbers say how often price got there, not what a trade earned. So test your own chart: gold, Bitcoin or NQ, 5-minute candles too.
 
@@ -145,7 +149,7 @@ On your own file, every week or day below is one candle. Each rule is written fo
 
 A single line that uses a later candle can make any rule look good. The 76% above are an example. So every run checks itself: it cuts the chart off at five points and counts again. If a case appears, disappears or changes its result because of later candles, the output says so.
 
-A swing high counts only after the candles to its right have closed. If you change a rule, watch the look-ahead line.
+A swing high counts only after the candles to its right have closed. If you change a rule, watch the look-ahead line. [LOOK-AHEAD.md](LOOK-AHEAD.md) shows with a few lines of code what a mark on the wrong candle does to a backtest.
 
 ## What this can't tell you
 

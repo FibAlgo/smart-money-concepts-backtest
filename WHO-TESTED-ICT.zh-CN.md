@@ -11,7 +11,7 @@
 - **好出来的部分，大多被交易成本吃掉了。** 明显好过对照组、扣掉成本还赚钱的，只有几项：纳指期货上的一个扫荡规则，道指期货上在前日高低点做反转的一个规则，美股指数上 10:00 的银弹，还有伦敦盘突破亚盘区间后顺着突破做，而这正好和 ICT 的思路相反。每一项都有保留，写在下面的表格里。
 - **这不能证明 ICT 对谁都没用。** 这里测的都是固定规则。交易者自己的临场判断，这些表格没有测过。
 
-有些作者在卖和交易有关的产品，我们也是：我们卖 TradingView 指标。
+有些作者在卖和交易有关的产品，我们也是：我们做 TradingView 指标，有收费的，也有 [35 个免费的](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=who-tested-zh)。
 
 ## 一眼看完
 

@@ -11,7 +11,7 @@ A win rate alone says little, because price comes back to almost any nearby leve
 - **Costs took most of the gains.** Only a few results beat their control group clearly and still made money: a sweep rule on Nasdaq futures, a reversal rule at the previous day's high and low on Dow futures, the 10:00 Silver Bullet on US indices, and going with London's break of the Asian range, which is the opposite of the ICT idea. Each one has a catch, written next to it in the tables below.
 - **None of this proves that ICT can't work for anyone.** These are fixed rules. A trader who also uses judgement does something that these tables haven't measured.
 
-Some of the authors sell trading products. So do we: TradingView indicators.
+Some of the authors sell trading products. So do we: TradingView indicators. [35 of them are free](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=who-tested).
 
 ## At a glance
 
