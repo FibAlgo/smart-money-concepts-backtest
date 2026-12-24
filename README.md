@@ -19,6 +19,10 @@ Every rule here is counted twice: on real prices, and on 1,000 made-up markets w
 
 Ten of the eleven rows in the picture lie inside the range of luck. The one outside, gaps that were filled, lies below luck on the Fed's rates but not on the second set of rates, so we don't count it as a finding. That doesn't prove the rules useless, and a low number doesn't mean that the opposite trade pays.
 
+<a href='https://fibalgo.github.io/smart-money-concepts-backtest/'><img src='charts/do-ict-rules-beat-a-coin-flip.webp' alt='Silent film, 30 seconds: do ICT rules beat a coin flip? Four tests on the Federal Reserve’s exchange rates since 1974, each next to 1,000 made-up markets where only luck decides. Liquidity sweep: 47.1% of 502 cases, pure luck 45.1% to 54.8%. Order block: 30.4% of 2,461, luck 27.9% to 31.3%. SMT divergence: 50.9% of 1,025, luck 47.7% to 52.4%. OTE: 32.6% of 2,014, luck 29.9% to 33.9%. None of the four can be told apart from chance. These are not win rates. At the end: test your own chart in the browser.' width='800'></a>
+
+Four of these rows in 30 seconds, no sound. Share it if you like: [the film as MP4](https://github.com/FibAlgo/smart-money-concepts-backtest/raw/media/do-ict-rules-beat-a-coin-flip.mp4).
+
 **Who else has tested this?** Others have counted far more cases than we have, among them 646,651 order blocks and 2.5 million fair value gaps. [Here are the counts we found](WHO-TESTED-ICT.md), concept by concept, each next to a control group and to ours.
 
 **What is missing?** The Federal Reserve publishes one rate a day, so there are no real wicks, no intraday candles, no gold and no stocks. The numbers say how often price got there, not what a trade earned. So test your own chart: gold, Bitcoin or NQ, 5-minute candles too.
