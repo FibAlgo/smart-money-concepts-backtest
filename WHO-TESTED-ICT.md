@@ -9,7 +9,7 @@ Yes. Order blocks, fair value gaps, liquidity sweeps, SMT divergence and killzon
 A win rate alone says little, because price comes back to almost any nearby level. So the tables only hold counts that say how much they counted and measure the same thing on a **control group**: random candles, the same zones moved elsewhere, random entries or ordinary days.
 
 - **In most of these counts, the concept and its control group are almost the same.**
-- **Some found a difference, in both directions.** Liquidity sweeps, entries at a fair value gap, the Silver Bullet and trades around the Asian range beat random entries in some tests, and so did one test of the "2022 model". Breaks of structure, SMT divergence and sweeps traded without waiting did worse than their control group in others.
+- **Some found a difference, in both directions.** Liquidity sweeps, entries at a fair value gap, the Silver Bullet and trades around the Asian range beat random entries in some tests, and so did one test of the "2022 model". In our own count, breaks of structure went on more often than on luck, mostly before 1999. Breaks of structure, SMT divergence and sweeps traded without waiting did worse than their control group in others.
 - **Costs took most of the gains.** Only a few results beat their control group clearly and still made money: a sweep rule on Nasdaq futures, a reversal rule at the previous day's high and low on Dow futures, the 10:00 Silver Bullet on US indices, and going with London's break of the Asian range, which is the opposite of the ICT idea. Each one has a catch, written next to it in the tables below.
 - **None of this proves that ICT can't work for anyone.** These are fixed rules. A trader who also uses judgement does something that these tables haven't measured.
 
@@ -101,6 +101,7 @@ Some of the authors sell trading products. So do we: TradingView indicators. [35
 | same page | same | 201,249 CHoCH | 0.01% with the break | Random candles: 0.01%, within luck |
 | [Trading Edge Journal](https://tradingedgejournal.com/blog/is-ict-trading-profitable/) | ES and NQ, 2 to 60 minutes | 52 settings, number of trades not given | −1.22 ticks per trade | Random entries: +1.86 ticks |
 | [Nikita Volkov](https://github.com/NikitaVolkov811/smart-money-experiment) | Bitcoin, Ethereum and Solana, 1 hour, one year | 852 trades | −0.11% per trade after fees | Random entries with the same stops: the same, within luck |
+| [FibAlgo](README.md#what-exactly-is-counted) | Seven currency pairs with the US dollar, weekly, 1974–2026 | 1,027 BOS, CHoCH and MSS, 854 of them decided within a year | In 57.5%, price reached a target as far away as the start of the move before it was back at that start. Since 1999: 55.0% | Coin-flip markets: 45.2–54.7%, beyond luck. Since 1999: 43.9–56.6%, within luck. With European Central Bank rates since 1999: 53.5% against 44.0–56.5%, within luck |
 
 Volkov also tried an entry without waiting for a pullback, on three other coins. It made 0.23% per trade after fees. On data from the year before, it made almost nothing.
 

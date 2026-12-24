@@ -1,0 +1,85 @@
+Federal Reserve H.10: 7 dollar rates, one a day, 1974-01-02 to 2026-12-18, weekly candles
+
+Went on as far as the move had come, before price was back at its start
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                    1027      491    363   173   57.5%    45.2% to  54.7%   49.9%   ABOVE
+  BOS                           383      207    150    26   58.0%    43.2% to  56.8%   50.0%   ABOVE
+  CHoCH                         345      166    136    43   55.0%    45.0% to  55.4%   50.0%   inside
+  larger BOS                    156       70     40    46   63.6%    38.7% to  61.2%   50.0%   ABOVE
+  MSS                           143       48     37    58   56.5%    39.8% to  62.2%   50.0%   inside
+  before 1999                   375      197    122    56   61.8%    43.5% to  56.4%   50.1%   ABOVE
+  since 1999                    652      294    241   117   55.0%    43.9% to  56.6%   50.0%   inside
+weeks without a break         15701     7789   6745  1167   53.6%    47.5% to  52.4%   50.0%   ABOVE
+  before 1999                  6169     3238   2525   406   56.2%    46.4% to  53.3%   49.9%   ABOVE
+  since 1999                   9532     4551   4220   761   51.9%    46.6% to  53.5%   50.0%   inside
+
+Made a new high (low) before price was past the start of the move. The start is often further away, so luck is high too
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                    1027      944     79     4   92.3%    89.3% to  92.9%   91.2%   inside
+  BOS                           383      352     31     0   91.9%    85.9% to  92.8%   89.6%   inside
+  CHoCH                         345      314     31     0   91.0%    87.6% to  93.5%   90.6%   inside
+  larger BOS                    156      149      7     0   95.5%    89.4% to  97.2%   93.6%   inside
+  MSS                           143      129     10     4   92.8%    90.7% to  98.0%   94.5%   inside
+  before 1999                   375      354     20     1   94.7%    87.2% to  93.4%   90.5%   ABOVE
+  since 1999                    652      590     59     3   90.9%    89.3% to  94.0%   91.6%   inside
+
+Further in the direction of the break 4 weeks later
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                    1027      568    457     2   55.4%    46.5% to  53.7%   50.0%   ABOVE
+  BOS                           383      219    164     0   57.2%    44.8% to  55.2%   50.1%   ABOVE
+  CHoCH                         345      181    163     1   52.6%    44.8% to  55.5%   49.9%   inside
+  larger BOS                    156       94     62     0   60.3%    41.3% to  58.3%   50.0%   ABOVE
+  MSS                           143       74     68     1   52.1%    41.5% to  58.5%   50.0%   inside
+  before 1999                   375      230    144     1   61.5%    44.8% to  55.5%   50.0%   ABOVE
+  since 1999                    652      338    313     1   51.9%    44.9% to  54.8%   50.0%   inside
+
+The first question again, with every daily rate as a candle of its own
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                    5607     2978   2556    73   53.8%    48.1% to  52.0%   50.0%   ABOVE
+  BOS                          1973     1050    920     3   53.3%    47.2% to  53.0%   50.1%   ABOVE
+  CHoCH                        2059     1076    974     9   52.5%    48.1% to  52.3%   50.0%   ABOVE
+  larger BOS                    786      442    323    21   57.8%    45.1% to  54.8%   50.1%   ABOVE
+  MSS                           789      410    339    40   54.7%    46.4% to  53.3%   50.0%   ABOVE
+  before 1999                  2065     1203    841    21   58.9%    47.4% to  52.8%   50.1%   ABOVE
+  since 1999                   3542     1775   1715    52   50.9%    47.4% to  52.4%   50.0%   inside
+
+open: neither within a year, or unchanged. In 19% of the coin-flip markets at least one of the four kinds is outside its own range.
+inside: can't be told apart from chance. No spreads, no fees, no advice.
+
+European Central Bank, euro reference rates: 7 dollar rates, one a day, 1999-01-04 to 2026-12-18, weekly candles
+
+Went on as far as the move had come, before price was back at its start
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                     666      293    255   118   53.5%    44.0% to  56.5%   50.2%   inside
+  BOS                           250      127    106    17   54.5%    40.5% to  58.9%   50.2%   inside
+  CHoCH                         233      105     93    35   53.0%    43.5% to  58.2%   50.2%   inside
+  larger BOS                     96       32     34    30   48.5%    34.4% to  64.8%   50.0%   inside
+  MSS                            87       29     22    36   56.9%    34.4% to  66.1%   50.0%   inside
+weeks without a break          9346     4435   4159   752   51.6%    47.0% to  53.3%   50.1%   inside
+
+Made a new high (low) before price was past the start of the move. The start is often further away, so luck is high too
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                     666      606     57     3   91.4%    89.1% to  93.8%   91.6%   inside
+  BOS                           250      224     26     0   89.6%    85.4% to  93.7%   89.8%   inside
+  CHoCH                         233      211     20     2   91.3%    87.0% to  94.7%   91.1%   inside
+  larger BOS                     96       90      6     0   93.8%    88.3% to  98.1%   94.0%   inside
+  MSS                            87       81      5     1   94.2%    90.2% to  99.0%   95.0%   inside
+
+Further in the direction of the break 4 weeks later
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                     666      336    330     0   50.5%    45.5% to  55.1%   50.1%   inside
+  BOS                           250      123    127     0   49.2%    42.7% to  57.1%   50.0%   inside
+  CHoCH                         233      116    117     0   49.8%    43.1% to  57.7%   50.0%   inside
+  larger BOS                     96       52     44     0   54.2%    40.0% to  60.9%   50.0%   inside
+  MSS                            87       45     42     0   51.7%    39.6% to  60.9%   50.0%   inside
+
+The first question again, with every daily rate as a candle of its own
+                              cases  went on   back  open    real   coin-flip range   middle
+every break                    3632     1819   1762    51   50.8%    47.7% to  52.7%   50.0%   inside
+  BOS                          1287      637    644     6   49.7%    46.4% to  53.9%   50.0%   inside
+  CHoCH                        1335      685    645     5   51.5%    47.2% to  52.8%   50.0%   inside
+  larger BOS                    493      242    238    13   50.4%    43.9% to  56.3%   50.1%   inside
+  MSS                           517      255    235    27   52.0%    45.5% to  55.0%   49.9%   inside
+
+open: neither within a year, or unchanged. In 18% of the coin-flip markets at least one of the four kinds is outside its own range.
+inside: can't be told apart from chance. No spreads, no fees, no advice.
