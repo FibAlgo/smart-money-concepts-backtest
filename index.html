@@ -27,7 +27,8 @@
 </header>
 <main>
   <h1 data-t="title">Do order blocks work on your chart?</h1>
-  <p class="lead" data-t="lead">Drop in candles from MetaTrader 5 or TradingView. The page counts how often order blocks, liquidity sweeps, OTE and other ICT / SMC rules were right on them. Then it counts the same rules on made-up markets where only luck decides, and shows you both.</p>
+  <p class="lead" data-t="lead">Drop in candles from MetaTrader 5 or TradingView. The page counts how often order blocks, fair value gaps, liquidity sweeps, OTE and other ICT / SMC rules were right on them. Then it counts the same rules on made-up markets where only luck decides, and shows you both.</p>
+  <p class="lead" data-t="kzLead">Killzones are counted too, next to luck, if your candles are 1 hour or shorter: after London sweeps one side of Asia's range, how often is price back inside? For a MetaTrader file, the page asks which clock your broker uses.</p>
 
   <section class="card drop" id="drop">
     <strong data-t="drop">Drop your CSV file here</strong>
@@ -63,7 +64,7 @@
       <button id="copy" data-t="copy">Copy the result</button>
       <button id="second" data-t="second">Add a second market for SMT divergence</button>
     </div>
-    <p id="next" hidden><span data-t="next1">Want to see them on your chart? Order blocks, liquidity, SMT divergence and killzones are among</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page-result" data-t="free2">35 free TradingView indicators</a> <span data-t="next2">that open with a free FibAlgo account.</span></p>
+    <p id="next" hidden><span data-t="next1">Want to see them on your chart? Order blocks, fair value gaps, liquidity, SMT divergence and killzones are among</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page-result" data-t="free2">35 free TradingView indicators</a> <span data-t="next2">that open with a free FibAlgo account.</span></p>
     <details id="all" hidden>
       <summary data-t="all">All numbers, as the Python script prints them</summary>
       <pre id="printed"></pre>
@@ -90,7 +91,7 @@
   </section>
 </main>
 <footer>
-  <p><span data-t="free1">Order blocks, liquidity, SMT divergence, killzones:</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page" data-t="free2">35 free TradingView indicators</a> <span data-t="free3">open with a free FibAlgo account.</span></p>
+  <p><span data-t="free1">Order blocks, fair value gaps, liquidity, SMT divergence, killzones:</span> <a class="library" href="https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=page" data-t="free2">35 free TradingView indicators</a> <span data-t="free3">open with a free FibAlgo account.</span></p>
   <p class="dim"><small data-t="legal">No trading advice. Not affiliated with TradingView, MetaQuotes or Binance. Rates: Federal Reserve H.10, calculations by FibAlgo.</small></p>
 </footer>
 </div>
