@@ -8,6 +8,8 @@ Take a simple rule: sell every swing high, a top with lower candles on both side
 
 **Why is the first number so high?** A high only gets its mark because the next ten candles stayed below it. The mark is drawn on the high, but it appears ten candles later. A backtest that trades on the marked candle already knows those ten candles. This is called look-ahead bias.
 
+Why isn't it 100%? Because we compare closing prices. A later candle can stay below the high and still close a little above the close of the marked candle.
+
 The mark itself isn't wrong. It's in the right place for a drawing. It just isn't a signal that you could have had on that candle.
 
 **No code? Check it on your chart.** If an indicator puts its arrows or labels exactly on the tops and bottoms, ask when they appeared. In TradingView, start Bar Replay a little before one of them and go forward candle by candle. Does the label show up late, and on an older candle? Then judge it from the candle on which it showed up. TradingView's manual explains this under [Plotting in the past](https://www.tradingview.com/pine-script-docs/concepts/repainting/#plotting-in-the-past).

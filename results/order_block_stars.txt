@@ -1,0 +1,61 @@
+Federal Reserve H.10: 7 dollar rates, one a day, 1974-01-02 to 2026-12-18, weekly candles
+
+Order blocks      drawn too soon no return   held  broken  open
+4 and 5 stars      1896       50       317    200    1317    12
+1 to 3 stars        557      428        10     18     100     1
+  5 stars           564       15       120     39     385     5
+  4 stars          1332       35       197    161     932     7
+  3 stars           507      386        10     17      93     1
+  2 stars            50       42         0      1       7     0
+too soon: price was back before the score was final. no return: not while the block was on the chart. open: undecided after a year.
+
+1000 coin-flip markets
+                                                      cases    real   coin-flip range  middle
+new high before price is below the block
+  4 and 5 stars                                        1517   13.2%    11.2% to  14.9%   12.9%
+  1 to 3 stars                                          118   15.3%     7.5% to  19.4%   13.1%
+  difference, points                                          -2.1     -6.8  to  +5.8    -0.2   inside
+1 ATR away before a weekly close beyond the block
+  4 and 5 stars                                        1528   31.5%    29.7% to  35.0%   32.3%
+  1 to 3 stars                                          119   28.6%    22.2% to  38.8%   30.3%
+  difference, points                                          +3.0     -6.8  to +10.6    +2.2   inside
+whole candle as the block, new high
+  4 and 5 stars                                        1511   18.2%    16.4% to  20.6%   18.4%
+  1 to 3 stars                                           53   18.9%     7.7% to  29.4%   17.6%
+  difference, points                                          -0.7    -11.0  to +11.1    +0.7   inside
+for information only: 5 stars and 4 stars alone, new high before price is below the block
+  5 stars                                               424    9.2%     9.3% to  15.7%   12.3%
+  4 stars                                              1093   14.7%    11.2% to  15.4%   13.2%
+
+inside: can't be told apart from chance. Weekly candles of exchange rates without volume: says nothing about gold, stocks or a 5-minute chart.
+
+European Central Bank, euro reference rates: 7 dollar rates, one a day, 1999-01-04 to 2026-12-18, weekly candles
+
+Order blocks      drawn too soon no return   held  broken  open
+4 and 5 stars      1120       37       167    121     786     9
+1 to 3 stars        342      266         6      6      64     0
+  5 stars           283        8        45     30     196     4
+  4 stars           837       29       122     91     590     5
+  3 stars           311      241         6      6      58     0
+  2 stars            31       25         0      0       6     0
+too soon: price was back before the score was final. no return: not while the block was on the chart. open: undecided after a year.
+
+1000 coin-flip markets
+                                                      cases    real   coin-flip range  middle
+new high before price is below the block
+  4 and 5 stars                                         907   13.3%    10.7% to  15.5%   13.1%
+  1 to 3 stars                                           70    8.6%     5.9% to  21.2%   13.5%
+  difference, points                                          +4.8     -8.5  to  +7.4    -0.4   inside
+1 ATR away before a weekly close beyond the block
+  4 and 5 stars                                         916   31.2%    29.0% to  35.7%   32.4%
+  1 to 3 stars                                           70   22.9%    19.6% to  40.5%   30.3%
+  difference, points                                          +8.4     -8.8  to +13.7    +2.0   inside
+whole candle as the block, new high
+  4 and 5 stars                                         898   18.0%    16.0% to  21.5%   18.8%
+  1 to 3 stars                                           20   15.0%     4.8% to  33.3%   18.4%
+  difference, points                                          +3.0    -13.6  to +13.8    +0.5   inside
+for information only: 5 stars and 4 stars alone, new high before price is below the block
+  5 stars                                               226   13.3%     8.2% to  16.9%   12.5%
+  4 stars                                               681   13.4%    10.5% to  16.2%   13.2%
+
+inside: can't be told apart from chance. Weekly candles of exchange rates without volume: says nothing about gold, stocks or a 5-minute chart.

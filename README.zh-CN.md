@@ -173,6 +173,8 @@ New York sweeps London     207   32.9%   25.4% to 37.1%  inside          28.7%  
 
 突破过前高的订单块，守住的反而更少。随机行情里也一样，因为要创的新高离得更远。
 
+**四星和五星的订单块，守住的更多吗？** 我们没有测出来。我们的 TradingView 指标 [ICT Order Blocks](https://fibalgo.com/zh/library/ict-order-blocks?utm_source=github&utm_medium=referral&utm_campaign=smart-money-concepts-backtest&utm_content=order-block-stars-zh)（[源码](https://github.com/FibAlgo/free-tradingview-indicators/blob/main/indicators/ict-order-blocks.pine)）给每个订单块打 1 到 5 颗星。`python order_block_stars.py` 按默认设置画出同样的订单块，等星级确定之后才开始统计。四星和五星的，价格回来 1,517 次，其中 13.2% 先创新高（纯靠运气是 11.2% 到 14.9%）；一到三星的 118 次里是 15.3%（纯靠运气是 7.5% 到 19.4%）。两组相差 -2.1 个百分点，而纯靠运气，差距也会落在 -6.8 到 +5.8 之间，所以分不清是星级有用，还是运气。欧洲央行的汇率上，同样看不出明显差别。一到三星只有 118 次，因为价格常常在星级确定之前就已经回来了；几个百分点的优势，这里可能看不出来。这些汇率没有成交量，所以星级里的成交量部分没有测到。13.2% 不能和上表的 30.4% 比：这里的订单块只算 K 线实体，而且前面已经有一根大 K 线把高点带得很远。只看五星，美联储汇率上是 9.2%，略低于运气的范围（9.3% 到 15.7%），换成欧洲央行的汇率是 13.3%，在范围之内。全部结果：[`results/order_block_stars.txt`](results/order_block_stars.txt)。
+
 ### 公允价值缺口（FVG）
 
 看涨缺口：连续三根 K 线，第三根的最低价高于第一根的最高价，中间空出来的一段就是缺口。第三根收盘之后，价格在一年内往回穿过整个缺口、碰到第一根的最高价，就算完全回补。看跌缺口方向相反。连着出现的缺口，每个都单独算。
